@@ -1355,6 +1355,74 @@ describe("Workspace", () => {
         expect(onKeyDown).toHaveBeenCalledTimes(1);
       });
 
+      test("Escape is handled before capture-phase listeners on the document", () => {
+        const { container } = renderWorkspace();
+        const listener = vi.fn();
+        document.addEventListener("keydown", listener, true);
+
+        try {
+          act(() => getTab("2").focus());
+          fireEvent.keyDown(getTab("2"), startKeys);
+          listener.mockClear();
+
+          fireEvent.keyDown(getTab("2"), { key: "Escape" });
+          expect(listener).not.toHaveBeenCalled();
+          expect(getAnnouncement(container)).toBe("Canceled moving 2.");
+
+          fireEvent.keyDown(getTab("2"), { key: "Escape" });
+          expect(listener).toHaveBeenCalledTimes(1);
+        } finally {
+          document.removeEventListener("keydown", listener, true);
+        }
+      });
+
+      test("keys with modifiers aren't handled", () => {
+        const { container } = renderWorkspace();
+
+        act(() => getTab("2").focus());
+        fireEvent.keyDown(getTab("2"), startKeys);
+        const announcement = getAnnouncement(container);
+
+        for (const init of [
+          { altKey: true, key: "ArrowLeft" },
+          { ctrlKey: true, key: "Home" },
+          { key: "Enter", metaKey: true }
+        ]) {
+          expect(fireEvent.keyDown(getTab("2"), init)).toBe(true);
+        }
+        expect(getAnnouncement(container)).toBe(announcement);
+        expect(getTab("2")).toHaveAttribute("data-tab-dragging");
+      });
+
+      test("repeated announcements change the live region and are cleared later", () => {
+        vi.useFakeTimers();
+        try {
+          const { container } = renderWorkspace({
+            disableDrop: () => true
+          });
+
+          act(() => getTab("2").focus());
+          fireEvent.keyDown(getTab("2"), startKeys);
+          const first = getAnnouncement(container);
+          expect(first).toBe("2 can't be moved anywhere.");
+
+          fireEvent.keyDown(getTab("2"), startKeys);
+          const second = getAnnouncement(container);
+          expect(second).not.toBe(first);
+          expect(second!.trim()).toBe(first);
+
+          fireEvent.keyDown(getTab("2"), startKeys);
+          expect(getAnnouncement(container)).not.toBe(second);
+
+          act(() => {
+            vi.advanceTimersByTime(60_000);
+          });
+          expect(getAnnouncement(container)).toBe("");
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+
       test("Enter before a target is chosen cancels", () => {
         const { container, onModelChanged } = renderWorkspace();
 
@@ -1493,6 +1561,50 @@ describe("Workspace", () => {
         const { container } = renderWorkspace();
 
         expect(fireEvent.keyDown(getTab("2"), init)).toBe(true);
+        expect(getAnnouncement(container)).toBe("");
+      });
+
+      test("a drag entering the page cancels", () => {
+        const { container } = renderWorkspace();
+
+        act(() => getTab("2").focus());
+        fireEvent.keyDown(getTab("2"), startKeys);
+        press(getTab("2"), "ArrowRight");
+        expect(getDropIndicator(container)).toHaveAttribute(
+          "data-region",
+          "left"
+        );
+
+        fireEvent(document.body, new Event("dragenter", { bubbles: true }));
+
+        expect(getAnnouncement(container)).toBe("Canceled moving 2.");
+        expect(getTab("2")).not.toHaveAttribute("data-tab-dragging");
+        expect(getDropIndicator(container)).toBeNull();
+      });
+
+      test("a non-Latin layout starts move mode with the physical key", () => {
+        const { container } = renderWorkspace();
+
+        expect(
+          fireEvent.keyDown(getTab("2"), {
+            code: "KeyM",
+            ctrlKey: true,
+            key: "ь"
+          })
+        ).toBe(false);
+        expect(getAnnouncement(container)).toContain("Moving 2.");
+      });
+
+      test("a Latin letter other than M doesn't start it, whatever the physical key", () => {
+        const { container } = renderWorkspace();
+
+        expect(
+          fireEvent.keyDown(getTab("2"), {
+            code: "KeyM",
+            ctrlKey: true,
+            key: "k"
+          })
+        ).toBe(true);
         expect(getAnnouncement(container)).toBe("");
       });
 
@@ -3886,6 +3998,32 @@ describe("Workspace", () => {
       expect(onModelChanged).toHaveBeenLastCalledWith(expect.anything(), {
         isUserInteraction: true,
         reason: "move"
+      });
+    });
+
+    test("move mode (Ctrl+M) doesn't start during a drag", async () => {
+      const { container } = renderWorkspace();
+      const announcer = container.querySelector("[data-workspace-announcer]")!;
+
+      await userEvent.pointer([
+        {
+          coords: { clientX: 100, clientY: 100 },
+          keys: "[MouseLeft>]",
+          target: getTab("2")
+        },
+        {
+          coords: { clientX: 150, clientY: 150 },
+          target: getPanels(container, "right")
+        }
+      ]);
+      expect(getTab("2")).toHaveAttribute("data-tab-dragging");
+
+      fireEvent.keyDown(getTab("3"), { ctrlKey: true, key: "m" });
+      expect(announcer.textContent).toBe("");
+
+      await userEvent.pointer({
+        keys: "[/MouseLeft]",
+        target: getPanels(container, "right")
       });
     });
 

@@ -46,12 +46,15 @@ export default function WorkspaceKeyboardRoute() {
         </li>
         <li>
           <kbd>Ctrl</kbd>+<kbd>M</kbd> starts moving the focused tab elsewhere
-          (unless it can't be dragged): the arrow keys cycle through the places
-          it can be moved to (into or beside another tabset, beside its own
-          tabset, or at an edge of the workspace), shown by the drop indicator;{" "}
-          <kbd>Home</kbd> and <kbd>End</kbd> choose the first and last of them.{" "}
-          <kbd>Enter</kbd> moves the tab there, keeping focus on it, and{" "}
-          <kbd>Escape</kbd> (or moving focus away from the tab) cancels
+          (unless it can't be dragged or dropped, or has nowhere to go, which is
+          announced): the arrow keys cycle through the places it can be moved to
+          (into or beside another tabset, beside its own tabset, or at an edge
+          of the workspace), shown by the drop indicator; <kbd>Home</kbd> and{" "}
+          <kbd>End</kbd> choose the first and last of them. <kbd>Enter</kbd>{" "}
+          moves the tab there, keeping focus on it, and <kbd>Escape</kbd>{" "}
+          cancels, as do moving focus away from the tab, pressing a pointer in
+          the workspace, a drag entering the page, and any change to the model
+          (e.g. from the imperative API)
         </li>
       </ul>
       <Callout>

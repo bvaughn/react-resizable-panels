@@ -175,10 +175,15 @@ function TabComponent({ tab: tabProp }: { tab: TabNode }) {
       return;
     }
 
-    // While the tab is being moved (see below), the keys choose where it's moved (handled keys don't reach the rest of the page, e.g. Escape doesn't close a dialog);
-    // other keys (e.g. Delete) don't apply to it, and Tab moves focus away, which cancels the move
+    // While the tab is being moved (see below), the keys choose where it's moved (handled keys don't reach the rest of the page, e.g. Escape doesn't close a dialog;
+    // Escape is also handled earlier, see useKeyboardMove); other keys (e.g. Delete, or a key with Ctrl, Alt, or Meta) don't apply to it, and Tab moves focus away, which cancels the move
     if (keyboardMove.isMoving(tab.id)) {
-      if (keyboardMove.handleKey(tab.id, event.key)) {
+      if (
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.metaKey &&
+        keyboardMove.handleKey(tab.id, event.key)
+      ) {
         event.preventDefault();
         event.stopPropagation();
       }
@@ -230,9 +235,10 @@ function TabComponent({ tab: tabProp }: { tab: TabNode }) {
     }
 
     // Ctrl+M starts move mode: the arrow keys choose where to move the tab (shown by the drop indicator), Enter moves it, and Escape cancels
-    // (not Cmd+M, which minimizes the window on macOS)
+    // (not Cmd+M, which minimizes the window on macOS; the physical key is used when the layout's key isn't a Latin letter)
     if (
-      (event.key === "m" || event.key === "M") &&
+      (event.key.toLowerCase() === "m" ||
+        (!/^[a-z]$/i.test(event.key) && event.code === "KeyM")) &&
       event.ctrlKey &&
       !event.shiftKey &&
       !event.altKey &&
