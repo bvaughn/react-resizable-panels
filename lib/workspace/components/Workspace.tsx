@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
   type ReactNode,
   type Ref
 } from "react";
@@ -93,6 +94,7 @@ import type {
 } from "../types";
 import { useFloatingTabsetGesture } from "../hooks/useFloatingTabsetGesture";
 import { useExternalDrop } from "../hooks/useExternalDrop";
+import { useKeyboardMove } from "../hooks/useKeyboardMove";
 import { useTabDrag } from "../hooks/useTabDrag";
 import { getDefaultFloatingRect } from "../utils/getDefaultFloatingRect";
 import { FloatingTabsets } from "./FloatingTabsets";
@@ -116,6 +118,19 @@ import { subscribeToNothing } from "../../shared/utils/subscribeToNothing";
 import { DragPreview } from "./DragPreview";
 import { DropIndicator } from "./DropIndicator";
 
+// Hidden visually, but still read by screen readers
+const VISUALLY_HIDDEN: CSSProperties = {
+  border: 0,
+  clipPath: "inset(50%)",
+  height: 1,
+  margin: -1,
+  overflow: "hidden",
+  padding: 0,
+  position: "absolute",
+  whiteSpace: "nowrap",
+  width: 1
+};
+
 function WorkspaceComponent<TabData = unknown, TabsetData = unknown>({
   acceptExternalDrop,
   className,
@@ -129,6 +144,7 @@ function WorkspaceComponent<TabData = unknown, TabsetData = unknown>({
   dragGroup,
   dragSourceInfo,
   elementRef: elementRefProp,
+  getKeyboardMoveAnnouncement,
   hiddenTabBehavior = "keep-mounted",
   id: idProp,
   lazyTabContent = false,
@@ -1009,7 +1025,7 @@ function WorkspaceComponent<TabData = unknown, TabsetData = unknown>({
       target: TabDropTarget,
       isCopy: boolean,
       canMove: boolean
-    ) => {
+    ): boolean => {
       // Copies that the application declines (or that can't be added) are moved instead, where they can be (unless they were blocked)
       if (isCopy) {
         const node = getDragNode(source);
@@ -1018,11 +1034,11 @@ function WorkspaceComponent<TabData = unknown, TabsetData = unknown>({
           !canMove ||
           isDropDisabled(source, target, false)
         ) {
-          return;
+          return false;
         }
       }
 
-      updateModel("move", true, (prev) => {
+      return updateModel("move", true, (prev) => {
         const modelTarget = toModelDropTarget(
           target,
           isRightToLeft(rootElementRef.current)
@@ -1293,6 +1309,22 @@ function WorkspaceComponent<TabData = unknown, TabsetData = unknown>({
     return false;
   }, []);
 
+  const {
+    announcement: keyboardMoveAnnouncement,
+    isKeyboardMoving,
+    keyboardMove
+  } = useKeyboardMove<TabData, TabsetData>({
+    collapseOverrides,
+    dragStore,
+    getKeyboardMoveAnnouncement,
+    getModel,
+    isDropDisabled,
+    model,
+    onDrop,
+    requestFocus,
+    rootElement
+  });
+
   const context = useMemo<WorkspaceContextType>(
     () => ({
       activeTabsetId,
@@ -1312,6 +1344,7 @@ function WorkspaceComponent<TabData = unknown, TabsetData = unknown>({
       id,
       isHydrating,
       isTabContentLazy,
+      keyboardMove,
       maximumSizes,
       minimumSizes,
       model,
@@ -1371,6 +1404,7 @@ function WorkspaceComponent<TabData = unknown, TabsetData = unknown>({
       id,
       isHydrating,
       isTabContentLazy,
+      keyboardMove,
       maximumSizes,
       minimumSizes,
       model,
@@ -1582,6 +1616,15 @@ function WorkspaceComponent<TabData = unknown, TabsetData = unknown>({
             </div>
             {maximizedOverlay}
             {floatingLayer}
+            {/* Announces the steps of moving a tab from the keyboard; rendered from the start, since screen readers only announce changes to live regions that are already in the document */}
+            <div
+              aria-atomic
+              aria-live="polite"
+              data-workspace-announcer
+              style={VISUALLY_HIDDEN}
+            >
+              {keyboardMoveAnnouncement}
+            </div>
             <div
               data-workspace-tab-host-parking
               ref={tabHostParkingRef}
@@ -1590,6 +1633,7 @@ function WorkspaceComponent<TabData = unknown, TabsetData = unknown>({
             {/* Shown by every workspace in the document a drag is over (not just the one showing the preview), for the whole drag, so it can be animated between tabsets */}
             {(dragSource !== undefined ||
               newTabPreview !== undefined ||
+              isKeyboardMoving ||
               isNativeDragOver ||
               isExternalDragOver) && (
               <DropIndicator

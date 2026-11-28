@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `Workspace`: add a keyboard move mode for tabs. - [#858](https://github.com/bvaughn/react-resizable-panels/pull/858)
+  - <kbd>Ctrl</kbd>+<kbd>M</kbd> on a focused tab starts moving it: the arrow keys (and <kbd>Home</kbd> and <kbd>End</kbd>) choose where it can be moved (shown by the drop indicator), <kbd>Enter</kbd> moves it there, and <kbd>Escape</kbd> (or moving focus away) cancels.
+  - Each step is announced by a visually hidden `aria-live` region; add the `getKeyboardMoveAnnouncement` prop (and the exported `KeyboardMoveAnnouncementArgs` type) to replace the default text, e.g. to translate it.
+  - `TabRenderProps` now includes `onBlur`, and `aria-keyshortcuts` includes `Control+M`; custom tab elements should spread these props.
+
 ## 4.26.0
 
 - `Group` and `Grid`: add a `data-resizing` attribute while one of their separators (or track boundaries) is being dragged (and until their initial layout has been applied), so other layout changes (e.g. snapping on release, the keyboard, or the imperative API) can be animated with a CSS transition. See the animation guides for [groups](https://react-resizable-panels.vercel.app/examples/animation) and [grids](https://react-resizable-panels.vercel.app/examples/grid-animation).
