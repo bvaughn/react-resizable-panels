@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.27.0
 
 - `Workspace`: add a keyboard move mode for tabs. - [#858](https://github.com/bvaughn/react-resizable-panels/pull/858)
   - <kbd>Ctrl</kbd>+<kbd>M</kbd> on a focused tab starts moving it: the arrow keys (and <kbd>Home</kbd> and <kbd>End</kbd>) choose where it can be moved (shown by the drop indicator), <kbd>Enter</kbd> moves it there, and <kbd>Escape</kbd> (or moving focus away) cancels.
