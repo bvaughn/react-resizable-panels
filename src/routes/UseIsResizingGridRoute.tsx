@@ -42,7 +42,15 @@ export default function UseIsResizingGridRoute() {
       <Callout intent="primary">
         Layout changes made with the keyboard or the{" "}
         <Link to="/imperative-api/grid">imperative API</Link>, and changes to
-        the Grid's size, aren't included.
+        the Grid's size, aren't included. If those changes are{" "}
+        <Link to="/examples/grid-animation">animated</Link>, see{" "}
+        <Link
+          anchor="waiting-for-animations-to-finish"
+          to="/examples/grid-animation"
+        >
+          waiting for animations to finish
+        </Link>
+        .
       </Callout>
       <Callout intent="primary">
         The same hook works within{" "}

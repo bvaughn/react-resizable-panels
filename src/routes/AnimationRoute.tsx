@@ -1,13 +1,19 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Box, Callout, Code, Header, SectionHeader } from "react-lib-tools";
-import { useGroupRef, usePanelRef } from "react-resizable-panels";
+import {
+  useGroupRef,
+  useIsResizing,
+  usePanelRef
+} from "react-resizable-panels";
 import { html as AnimatedLayoutChangesHTML } from "../../public/generated/examples/AnimatedLayoutChanges.json";
+import { html as UseIsTransitioningHTML } from "../../public/generated/examples/UseIsTransitioning.json";
 import { DemoButton } from "../components/DemoButton";
 import { Link } from "../components/Link";
 import { SnapRuler } from "../components/SnapRuler";
 import { Group } from "../components/styled-panels/Group";
 import { Panel } from "../components/styled-panels/Panel";
 import { Separator } from "../components/styled-panels/Separator";
+import { useIsTransitioning } from "./examples/UseIsTransitioning";
 
 const SNAP_SIZES = [25, 50, 75];
 
@@ -92,6 +98,45 @@ export default function AnimationRoute() {
         or snap sizes) also animate when the group is resized, so they may lag
         behind while (for example) the window is being resized.
       </Callout>
+      <SectionHeader>Waiting for animations to finish</SectionHeader>
+      <div>
+        The{" "}
+        <Link to="/hooks/use-is-resizing">
+          <code>useIsResizing</code>
+        </Link>{" "}
+        hook only returns <code>true</code> while a separator is being dragged,
+        so content that redraws whenever its size changes (e.g. a chart using a{" "}
+        <code>ResizeObserver</code>) still redraws on every frame of an animated
+        layout change. To wait until the animation has finished, also listen for
+        the panel's transition events:
+      </div>
+      <Code html={UseIsTransitioningHTML} />
+      <div>
+        Listen for <code>transitioncancel</code> as well as{" "}
+        <code>transitionend</code>, since dragging a separator while a panel is
+        animating removes the transition (and cancels it). Only the panel's own{" "}
+        <code>flex-grow</code> transitions are counted, since transition events
+        from its content (e.g. a nested group) bubble up to it.
+      </div>
+      <div>
+        Drag the separator and release it between snap sizes, or focus it and
+        press the arrow keys:
+      </div>
+      <SnapRuler horizontal={SNAP_SIZES}>
+        <Group className={ANIMATED_GROUP_CLASS_NAME} snapBehavior="on-release">
+          <Panel
+            defaultSize="50%"
+            id="transitioning-left"
+            snapSizes={["25%", "50%", "75%"]}
+          >
+            <ChartStatus />
+          </Panel>
+          <Separator />
+          <Panel id="transitioning-right">
+            <ChartStatus />
+          </Panel>
+        </Group>
+      </SnapRuler>
       <SectionHeader>Adding and removing panels</SectionHeader>
       <div>
         <Link to="/examples/conditional-panels">Conditionally rendered</Link>{" "}
@@ -132,5 +177,17 @@ export default function AnimationRoute() {
         <Link to="/examples/grid-animation">animating grids</Link>).
       </div>
     </Box>
+  );
+}
+
+function ChartStatus() {
+  const ref = useRef<HTMLDivElement>(null);
+  const isResizing = useIsResizing();
+  const isTransitioning = useIsTransitioning(ref);
+
+  return (
+    <div ref={ref}>
+      {isResizing ? "resizing…" : isTransitioning ? "animating…" : "idle"}
+    </div>
   );
 }

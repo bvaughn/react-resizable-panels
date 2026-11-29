@@ -40,6 +40,11 @@
   {
     "headings": [
       {
+        "id": "waiting-for-animations-to-finish",
+        "title": "Waiting for animations to finish",
+        "text": "Waiting for animations to finish The useIsResizing hook only returns true while a separator is being dragged, so content that redraws whenever its size changes (e.g. a chart using a ResizeObserver) still redraws on every frame of an animated layout change. To wait until the animation has finished, also listen for the panel's transition events: Listen for transitioncancel as well as transitionend, since dragging a separator while a panel is animating removes the transition (and cancels it). Only the panel's own flex-grow transitions are counted, since transition events from its content (e.g. a nested group) bubble up to it. Drag the separator and release it between snap sizes, or focus it and press the arrow keys: 25% 50% 75%"
+      },
+      {
         "id": "adding-and-removing-panels",
         "title": "Adding and removing panels",
         "text": "Adding and removing panels Conditionally rendered panels are animated too. A panel that's added grows from nothing as the other panels make room for it, and when a panel is removed, the other panels grow to fill its space: Remove right panel The Workspace component's splits are groups too, but animating them isn't recommended. Most changes to a workspace (e.g. dragging a tab to a new place) change its structure, which can't be animated. Grids can be animated too (see animating grids)."
@@ -87,6 +92,13 @@
     "title": "Non-resizable content"
   },
   {
+    "headings": [
+      {
+        "id": "waiting-for-animations-to-finish",
+        "title": "Waiting for animations to finish",
+        "text": "Waiting for animations to finish The useIsResizing hook only returns true while a track boundary is being dragged, so content that redraws whenever its size changes (e.g. a chart using a ResizeObserver) still redraws on every frame of an animated layout change. To wait until the animation has finished, also listen for the grid's transition events: Listen for transitioncancel as well as transitionend, since dragging a track boundary while the grid is animating removes the transition (and cancels it). Only the grid's own grid-template-columns and grid-template-rows transitions are counted, since transition events from its cells' content bubble up to it. Drag the boundary between the cells and release it between snap sizes: 25% 50% 75% idle idle"
+      }
+    ],
     "path": "/examples/grid-animation",
     "section": "Grid",
     "text": "Like groups, grids can animate layout changes with a CSS transition. A grid is sized using the grid-template-columns and grid-template-rows styles, and has a data-resizing attribute while one of its track boundaries is being dragged (and until its initial layout has been applied). Every other layout change is animated, including snapping once a boundary is released, the keyboard, and the imperative API: 25% 50% 75% left50% × 100% top50% × 50% bottom50% × 50% 25% 50% 75% Collapse left Expand left 75% × 25% Reset layout Browsers can only animate between grid templates with the same tracks, so adding or removing columns and rows isn't animated. As with groups, layout change callbacks report the final sizes right away. Tracks whose sizes depend on the grid's size (e.g. those with snap sizes) also animate when the grid is resized, so they may lag behind while (for example) the window is being resized.",
@@ -629,7 +641,7 @@
     ],
     "path": "/hooks/use-is-resizing",
     "section": "Hooks",
-    "text": "The useIsResizing hook returns true while a Group's separators (or a Grid's track boundaries) are being dragged. Components rendered within a Group or Grid can use it to avoid expensive work during a drag, such as rendering a lightweight placeholder in place of a chart: Layout changes made with the keyboard or the imperative API (e.g. Group API), and container size changes, aren't included. The same hook works within Grids. Content within a Grid that's nested in a Panel follows the Grid, since it's closer.",
+    "text": "The useIsResizing hook returns true while a Group's separators (or a Grid's track boundaries) are being dragged. Components rendered within a Group or Grid can use it to avoid expensive work during a drag, such as rendering a lightweight placeholder in place of a chart: Layout changes made with the keyboard or the imperative API (e.g. Group API), and container size changes, aren't included. If those changes are animated, see waiting for animations to finish. The same hook works within Grids. Content within a Grid that's nested in a Panel follows the Grid, since it's closer.",
     "title": "useIsResizing"
   },
   {
@@ -642,7 +654,7 @@
     ],
     "path": "/hooks/use-is-resizing-grid",
     "section": "Hooks",
-    "text": "The useIsResizing hook returns true while a Grid's track boundaries are being dragged. Components rendered within a Grid can use it to avoid expensive work during a drag, such as rendering a lightweight placeholder in place of a chart: idle idle idle Layout changes made with the keyboard or the imperative API, and changes to the Grid's size, aren't included. The same hook works within Groups. Content within a Group that's nested in a Cell follows the Group, since it's closer.",
+    "text": "The useIsResizing hook returns true while a Grid's track boundaries are being dragged. Components rendered within a Grid can use it to avoid expensive work during a drag, such as rendering a lightweight placeholder in place of a chart: idle idle idle Layout changes made with the keyboard or the imperative API, and changes to the Grid's size, aren't included. If those changes are animated, see waiting for animations to finish. The same hook works within Groups. Content within a Group that's nested in a Cell follows the Group, since it's closer.",
     "title": "useIsResizing"
   },
   {

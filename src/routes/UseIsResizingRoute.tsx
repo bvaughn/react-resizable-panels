@@ -42,7 +42,15 @@ export default function UseIsResizingRoute() {
       <Callout intent="primary">
         Layout changes made with the keyboard or the imperative API (e.g.{" "}
         <Link to="/imperative-api/group">Group API</Link>), and container size
-        changes, aren't included.
+        changes, aren't included. If those changes are{" "}
+        <Link to="/examples/animation">animated</Link>, see{" "}
+        <Link
+          anchor="waiting-for-animations-to-finish"
+          to="/examples/animation"
+        >
+          waiting for animations to finish
+        </Link>
+        .
       </Callout>
       <Callout intent="primary">
         The same hook works within{" "}
