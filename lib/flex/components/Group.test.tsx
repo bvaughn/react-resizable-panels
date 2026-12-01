@@ -35,6 +35,30 @@ import { Group } from "./Group";
 import { useGroupRef } from "../hooks/useGroupRef";
 
 describe("Group", () => {
+  test("should run elementRef cleanup callbacks when the group unmounts", () => {
+    setDefaultElementBounds(new DOMRect(0, 0, 100, 100));
+    const groupCleanup = vi.fn();
+    const panelCleanup = vi.fn();
+    const separatorCleanup = vi.fn();
+    const { unmount } = render(
+      <Group elementRef={() => groupCleanup}>
+        <Panel elementRef={() => panelCleanup} />
+        <Separator elementRef={() => separatorCleanup} />
+        <Panel />
+      </Group>
+    );
+
+    expect(groupCleanup).not.toHaveBeenCalled();
+    expect(panelCleanup).not.toHaveBeenCalled();
+    expect(separatorCleanup).not.toHaveBeenCalled();
+
+    unmount();
+
+    expect(groupCleanup).toHaveBeenCalledTimes(1);
+    expect(panelCleanup).toHaveBeenCalledTimes(1);
+    expect(separatorCleanup).toHaveBeenCalledTimes(1);
+  });
+
   test.each([undefined, false, true])(
     "mount notifications do not grow with the number of panels when disabled is %s",
     (disabled) => {
