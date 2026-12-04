@@ -1,4 +1,5 @@
 import { useRef, type Ref } from "react";
+import { runCleanups } from "../utils/runCleanups";
 import { useStableCallback } from "./useStableCallback";
 
 type PossibleRef<Type> = Ref<Type> | undefined;
@@ -6,11 +7,28 @@ type PossibleRef<Type> = Ref<Type> | undefined;
 export function useMergedRefs<Type>(...refs: PossibleRef<Type>[]) {
   const cleanupCallbacksRef = useRef<(() => void)[] | undefined>(undefined);
 
+  // This callback intentionally returns undefined: React 18 and 19 both detach it by calling it with null,
+  // and the stored cleanup functions are run from that call.
   return useStableCallback((value: Type | null) => {
-    if (value === null && cleanupCallbacksRef.current) {
-      const cleanupCallbacks = cleanupCallbacksRef.current;
-      cleanupCallbacksRef.current = undefined;
-      cleanupCallbacks.forEach((cleanup) => cleanup());
+    const storedCleanups = cleanupCallbacksRef.current;
+    cleanupCallbacksRef.current = undefined;
+
+    // Run the cleanups from the previous attach.
+    // Normally this is React's null detach call; a non-null value while attached is defensive only, since React always detaches first.
+    if (storedCleanups) {
+      runCleanups(storedCleanups);
+    }
+
+    if (value === null) {
+      if (!storedCleanups) {
+        refs.forEach((ref) => {
+          if (typeof ref === "function") {
+            ref(null);
+          } else if (ref) {
+            ref.current = null;
+          }
+        });
+      }
       return;
     }
 
@@ -35,8 +53,6 @@ export function useMergedRefs<Type>(...refs: PossibleRef<Type>[]) {
         }
       }
     });
-
-    // Detach through the null callback to remain compatible with React 18.
-    cleanupCallbacksRef.current = value === null ? undefined : cleanupCallbacks;
+    cleanupCallbacksRef.current = cleanupCallbacks;
   });
 }
