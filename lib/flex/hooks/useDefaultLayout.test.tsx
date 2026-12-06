@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, renderHook } from "@testing-library/react";
+import { act, render, renderHook } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { setDefaultElementBounds } from "../../shared/utils/test/mockBoundingClientRect";
@@ -254,6 +254,49 @@ describe("useDefaultLayout", () => {
           baz: 20
         })
       );
+    });
+
+    test("should save separate layouts per panel group when panel ids are integer-like strings", () => {
+      setDefaultElementBounds(new DOMRect(0, 0, 100, 50));
+
+      const map = new Map<string, string>();
+      const storage: LayoutStorage = {
+        getItem: (key) => map.get(key) ?? null,
+        setItem: (key, value) => map.set(key, value)
+      };
+
+      function Example() {
+        const { defaultLayout, onLayoutChanged } = useDefaultLayout({
+          id: "test-group-id",
+          panelIds: ["10", "2"],
+          storage
+        });
+
+        return (
+          <Group
+            defaultLayout={defaultLayout}
+            groupRef={groupRef}
+            onLayoutChanged={onLayoutChanged}
+          >
+            <Panel id="10" />
+            <Panel id="2" />
+          </Group>
+        );
+      }
+
+      const groupRef = createRef<GroupImperativeHandle>();
+
+      const { unmount } = render(<Example />);
+
+      act(() => {
+        groupRef.current?.setLayout({ "10": 30, "2": 70 });
+      });
+
+      unmount();
+
+      render(<Example />);
+
+      expect(groupRef.current?.getLayout()).toEqual({ "10": 30, "2": 70 });
     });
 
     test("should ignore invalid layouts (panel ids mismatch)", () => {
