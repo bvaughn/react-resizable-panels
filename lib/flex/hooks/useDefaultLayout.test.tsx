@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, renderHook } from "@testing-library/react";
+import { act, render, renderHook } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { setDefaultElementBounds } from "../../shared/utils/test/mockBoundingClientRect";
@@ -255,6 +255,55 @@ describe("useDefaultLayout", () => {
         })
       );
     });
+
+    test.each([[["10", "2"]], [["sidebar", "2"]]])(
+      "should restore saved layouts when panel ids include integer-like strings (%j)",
+      ([firstId, secondId]) => {
+        setDefaultElementBounds(new DOMRect(0, 0, 100, 50));
+
+        const map = new Map<string, string>();
+        const storage: LayoutStorage = {
+          getItem: (key) => map.get(key) ?? null,
+          setItem: (key, value) => map.set(key, value)
+        };
+
+        function Example() {
+          const { defaultLayout, onLayoutChanged } = useDefaultLayout({
+            id: "test-group-id",
+            panelIds: [firstId, secondId],
+            storage
+          });
+
+          return (
+            <Group
+              defaultLayout={defaultLayout}
+              groupRef={groupRef}
+              onLayoutChanged={onLayoutChanged}
+            >
+              <Panel id={firstId} />
+              <Panel id={secondId} />
+            </Group>
+          );
+        }
+
+        const groupRef = createRef<GroupImperativeHandle>();
+
+        const { unmount } = render(<Example />);
+
+        act(() => {
+          groupRef.current?.setLayout({ [firstId]: 30, [secondId]: 70 });
+        });
+
+        unmount();
+
+        render(<Example />);
+
+        expect(groupRef.current?.getLayout()).toEqual({
+          [firstId]: 30,
+          [secondId]: 70
+        });
+      }
+    );
 
     test("should ignore invalid layouts (panel ids mismatch)", () => {
       setDefaultElementBounds(new DOMRect(0, 0, 100, 50));
