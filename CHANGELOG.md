@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Fix panel sizes whose unit is upper-case or followed by whitespace (e.g. `"20PX"` or `"20px "`) being treated as percentages. - [#862](https://github.com/bvaughn/react-resizable-panels/pull/862)
-- Fix `useDefaultLayout` not restoring a saved layout when the `panelIds` param contains integer-like ids (e.g. `"10"` and `"2"`). The layout was saved under a key built from the layout's own key order, which lists integer-like ids first, but read from a key built from the `panelIds` order. - [#861](https://github.com/bvaughn/react-resizable-panels/pull/861)
+- Fix `useDefaultLayout` not restoring a saved layout when the `panelIds` param contains integer-like ids (e.g. `"10"` and `"2"`). - [#861](https://github.com/bvaughn/react-resizable-panels/pull/861)
 
 ## 4.27.1
 

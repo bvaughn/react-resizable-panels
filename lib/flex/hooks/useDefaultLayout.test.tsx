@@ -256,48 +256,54 @@ describe("useDefaultLayout", () => {
       );
     });
 
-    test("should save separate layouts per panel group when panel ids are integer-like strings", () => {
-      setDefaultElementBounds(new DOMRect(0, 0, 100, 50));
+    test.each([[["10", "2"]], [["sidebar", "2"]]])(
+      "should restore saved layouts when panel ids include integer-like strings (%j)",
+      ([firstId, secondId]) => {
+        setDefaultElementBounds(new DOMRect(0, 0, 100, 50));
 
-      const map = new Map<string, string>();
-      const storage: LayoutStorage = {
-        getItem: (key) => map.get(key) ?? null,
-        setItem: (key, value) => map.set(key, value)
-      };
+        const map = new Map<string, string>();
+        const storage: LayoutStorage = {
+          getItem: (key) => map.get(key) ?? null,
+          setItem: (key, value) => map.set(key, value)
+        };
 
-      function Example() {
-        const { defaultLayout, onLayoutChanged } = useDefaultLayout({
-          id: "test-group-id",
-          panelIds: ["10", "2"],
-          storage
+        function Example() {
+          const { defaultLayout, onLayoutChanged } = useDefaultLayout({
+            id: "test-group-id",
+            panelIds: [firstId, secondId],
+            storage
+          });
+
+          return (
+            <Group
+              defaultLayout={defaultLayout}
+              groupRef={groupRef}
+              onLayoutChanged={onLayoutChanged}
+            >
+              <Panel id={firstId} />
+              <Panel id={secondId} />
+            </Group>
+          );
+        }
+
+        const groupRef = createRef<GroupImperativeHandle>();
+
+        const { unmount } = render(<Example />);
+
+        act(() => {
+          groupRef.current?.setLayout({ [firstId]: 30, [secondId]: 70 });
         });
 
-        return (
-          <Group
-            defaultLayout={defaultLayout}
-            groupRef={groupRef}
-            onLayoutChanged={onLayoutChanged}
-          >
-            <Panel id="10" />
-            <Panel id="2" />
-          </Group>
-        );
+        unmount();
+
+        render(<Example />);
+
+        expect(groupRef.current?.getLayout()).toEqual({
+          [firstId]: 30,
+          [secondId]: 70
+        });
       }
-
-      const groupRef = createRef<GroupImperativeHandle>();
-
-      const { unmount } = render(<Example />);
-
-      act(() => {
-        groupRef.current?.setLayout({ "10": 30, "2": 70 });
-      });
-
-      unmount();
-
-      render(<Example />);
-
-      expect(groupRef.current?.getLayout()).toEqual({ "10": 30, "2": 70 });
-    });
+    );
 
     test("should ignore invalid layouts (panel ids mismatch)", () => {
       setDefaultElementBounds(new DOMRect(0, 0, 100, 50));
