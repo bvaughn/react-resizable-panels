@@ -9,18 +9,19 @@ export function parseSizeAndUnit(
     }
     case "string": {
       const numeric = parseFloat(size);
+      const normalizedSize = size.trimEnd().toLowerCase();
 
-      if (size.endsWith("%")) {
+      if (normalizedSize.endsWith("%")) {
         return [numeric, "%"];
-      } else if (size.endsWith("px")) {
+      } else if (normalizedSize.endsWith("px")) {
         return [numeric, "px"];
-      } else if (size.endsWith("rem")) {
+      } else if (normalizedSize.endsWith("rem")) {
         return [numeric, "rem"];
-      } else if (size.endsWith("em")) {
+      } else if (normalizedSize.endsWith("em")) {
         return [numeric, "em"];
-      } else if (size.endsWith("vh")) {
+      } else if (normalizedSize.endsWith("vh")) {
         return [numeric, "vh"];
-      } else if (size.endsWith("vw")) {
+      } else if (normalizedSize.endsWith("vw")) {
         return [numeric, "vw"];
       }
 
