@@ -37,4 +37,18 @@ describe("parseSizeAndUnit", () => {
       expect(parseSizeAndUnit("50vw")).toEqual([50, "vw"]);
     });
   });
+
+  describe("case and whitespace", () => {
+    test.each([
+      ["50PX", "px"],
+      [" 50px ", "px"],
+      ["50REM", "rem"],
+      ["50Em ", "em"],
+      [" 50VH", "vh"],
+      ["50vW", "vw"],
+      ["50% ", "%"]
+    ])("%j", (size, unit) => {
+      expect(parseSizeAndUnit(size)).toEqual([50, unit]);
+    });
+  });
 });

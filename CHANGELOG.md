@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix panel sizes whose unit is upper-case or followed by whitespace (e.g. `"20PX"` or `"20px "`) being treated as percentages. - [#862](https://github.com/bvaughn/react-resizable-panels/pull/862)
+
 ## 4.27.1
 
 - Fix cleanup functions returned by `elementRef` callbacks (React 19) not being called when a `Group`, `Panel`, `Separator`, `Grid`, `Cell`, or `Workspace` unmounts. - [#860](https://github.com/bvaughn/react-resizable-panels/pull/860)

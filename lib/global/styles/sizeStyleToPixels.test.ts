@@ -121,18 +121,15 @@ describe("sizeStyleToPixels", () => {
       ).toBe(0);
     });
 
-    test.each(["20PX", " 20px ", " 20PX "])(
-      "treats %j as pixels, not a percentage",
-      (styleProp) => {
-        expect(
-          sizeStyleToPixels({
-            axisSize: 800,
-            itemElement: panelElement,
-            styleProp
-          })
-        ).toBe(20);
-      }
-    );
+    test("px units with different case and surrounding whitespace", () => {
+      expect(
+        sizeStyleToPixels({
+          axisSize: 800,
+          itemElement: panelElement,
+          styleProp: " 20PX "
+        })
+      ).toBe(20);
+    });
 
     test("rem units", () => {
       setElementStyle(document.body, {
