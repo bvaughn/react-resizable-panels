@@ -946,6 +946,40 @@ describe("useDefaultLayout", () => {
         expect(storage.setItem).not.toHaveBeenCalled();
       });
 
+      test("returns matching legacy layout when panel ids are not in alphabetical order", () => {
+        // Version 3 keyed layouts by sorted panel ids, but saved sizes in panel order
+        const { keyV3, keyV4, storage } = mockLayoutStorage({
+          groupId: "test-group-id",
+          legacyLayout: {
+            "center,left,right": {
+              expandToSizes: {},
+              layout: [20, 50, 30]
+            }
+          },
+          matchV3: true,
+          panelIds: ["left", "center", "right"]
+        });
+
+        const { result } = renderHook(() =>
+          useDefaultLayout({
+            id: "test-group-id",
+            panelIds: ["left", "center", "right"],
+            storage
+          })
+        );
+
+        expect(result.current.defaultLayout).toMatchInlineSnapshot(`
+          {
+            "center": 50,
+            "left": 20,
+            "right": 30,
+          }
+        `);
+        expect(storage.getItem).toHaveBeenCalledWith(keyV4);
+        expect(storage.getItem).toHaveBeenCalledWith(keyV3);
+        expect(storage.setItem).not.toHaveBeenCalled();
+      });
+
       test("prefers matching modern layouts if both are present", () => {
         const { keyV3, keyV4, storage } = mockLayoutStorage({
           groupId: "test-group-id",

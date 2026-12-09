@@ -34,7 +34,8 @@ export function readLegacyLayout({
 
     if (panelIds) {
       // If panel ids were explicitly provided, search for a matching layout
-      const key = panelIds.join(",");
+      // Legacy keys list panel ids in sorted order, but layouts list sizes in panel order
+      const key = [...panelIds].sort((a, b) => a.localeCompare(b)).join(",");
       const entry = maybeLegacyLayout[key];
       if (
         entry &&

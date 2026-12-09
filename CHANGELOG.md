@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix `useDefaultLayout` not importing a version 3 layout when the `panelIds` param is not in alphabetical order (e.g. `["left", "center", "right"]`). - [#864](https://github.com/bvaughn/react-resizable-panels/pull/864)
+
 ## 4.27.2
 
 - Fix panel sizes whose unit is upper-case or followed by whitespace (e.g. `"20PX"` or `"20px "`) being treated as percentages. - [#862](https://github.com/bvaughn/react-resizable-panels/pull/862)
