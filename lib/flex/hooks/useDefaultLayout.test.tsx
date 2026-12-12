@@ -946,6 +946,68 @@ describe("useDefaultLayout", () => {
         expect(storage.setItem).not.toHaveBeenCalled();
       });
 
+      test("returns matching legacy layout when panel ids are not in alphabetical order", () => {
+        // Version 3 keyed layouts by sorted panel ids, but saved sizes in panel order
+        const { keyV3, keyV4, storage } = mockLayoutStorage({
+          groupId: "test-group-id",
+          legacyLayout: {
+            "center,left,right": {
+              expandToSizes: {},
+              layout: [20, 50, 30]
+            }
+          },
+          matchV3: true,
+          panelIds: ["left", "center", "right"]
+        });
+
+        const { result } = renderHook(() =>
+          useDefaultLayout({
+            id: "test-group-id",
+            panelIds: ["left", "center", "right"],
+            storage
+          })
+        );
+
+        expect(result.current.defaultLayout).toMatchInlineSnapshot(`
+          {
+            "center": 50,
+            "left": 20,
+            "right": 30,
+          }
+        `);
+        expect(storage.getItem).toHaveBeenCalledWith(keyV4);
+        expect(storage.getItem).toHaveBeenCalledWith(keyV3);
+        expect(storage.setItem).not.toHaveBeenCalled();
+      });
+
+      test("returns matching legacy layout when panel ids differ in case", () => {
+        // Version 3 sorted with localeCompare ("main,Sidebar"), not by code unit ("Sidebar,main")
+        const { storage } = mockLayoutStorage({
+          groupId: "test-group-id",
+          legacyLayout: {
+            "main,Sidebar": {
+              expandToSizes: {},
+              layout: [30, 70]
+            }
+          },
+          matchV3: true,
+          panelIds: ["Sidebar", "main"]
+        });
+
+        const { result } = renderHook(() =>
+          useDefaultLayout({
+            id: "test-group-id",
+            panelIds: ["Sidebar", "main"],
+            storage
+          })
+        );
+
+        expect(result.current.defaultLayout).toEqual({
+          Sidebar: 30,
+          main: 70
+        });
+      });
+
       test("prefers matching modern layouts if both are present", () => {
         const { keyV3, keyV4, storage } = mockLayoutStorage({
           groupId: "test-group-id",
