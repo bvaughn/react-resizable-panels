@@ -17,7 +17,7 @@ export function findMatchingHitRegions(
   const matchingHitRegions: HitRegion[] = [];
 
   mountedAxes.forEach((_, axisData) => {
-    if (axisData.disabled) {
+    if (axisData.disabled || !axisData.element.isConnected) {
       return;
     }
 

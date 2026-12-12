@@ -1,13 +1,22 @@
 // @vitest-environment jsdom
 
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { mountAxis } from "../mountAxis";
 import { getMountedAxes, type MountedAxes } from "../mutable-state/axes";
-import { mockGroup } from "../test/mockGroup";
+import { mockGroup, type MockGroup } from "../test/mockGroup";
 import { mockPointerEvent } from "../test/mockPointerEvent";
 import { findMatchingHitRegions } from "./findMatchingHitRegions";
 
 describe("findMatchingHitRegions", () => {
+  function mountGroup(group: MockGroup) {
+    document.body.appendChild(group.element);
+    const unmount = mountAxis(group);
+    onTestFinished(() => {
+      unmount();
+      group.element.remove();
+    });
+  }
+
   function serialize(
     event: PointerEvent,
     mountedGroups: MountedAxes,
@@ -31,7 +40,7 @@ describe("findMatchingHitRegions", () => {
   }
 
   test("empty groups", () => {
-    mountAxis(mockGroup(new DOMRect(0, 0, 10, 50)));
+    mountGroup(mockGroup(new DOMRect(0, 0, 10, 50)));
 
     expect(
       serialize(mockPointerEvent(), getMountedAxes())
@@ -42,7 +51,7 @@ describe("findMatchingHitRegions", () => {
     const group = mockGroup(new DOMRect(0, 0, 100, 50));
     group.addPanel(new DOMRect(0, 0, 50, 50), "left");
     group.addPanel(new DOMRect(50, 0, 50, 50), "right");
-    mountAxis(group);
+    mountGroup(group);
 
     expect(serialize(mockPointerEvent({ clientX: 50 }), getMountedAxes()))
       .toMatchInlineSnapshot(`
@@ -63,7 +72,7 @@ describe("findMatchingHitRegions", () => {
     group.addPanel(new DOMRect(0, 0, 50, 50), "left");
     group.addSeparator(new DOMRect(50, 0, 20, 50), "separator");
     group.addPanel(new DOMRect(70, 0, 50, 50), "right");
-    mountAxis(group);
+    mountGroup(group);
 
     expect(serialize(mockPointerEvent({ clientX: 60 }), getMountedAxes()))
       .toMatchInlineSnapshot(`
@@ -84,14 +93,14 @@ describe("findMatchingHitRegions", () => {
     const outerGroup = mockGroup(new DOMRect(0, 0, 100, 50));
     outerGroup.addPanel(new DOMRect(0, 0, 50, 50), "left");
     outerGroup.addPanel(new DOMRect(50, 0, 50, 50), "right");
-    mountAxis(outerGroup);
+    mountGroup(outerGroup);
 
     const innerGroup = mockGroup(new DOMRect(0, 0, 50, 50), {
       orientation: "vertical"
     });
     innerGroup.addPanel(new DOMRect(0, 0, 50, 25), "top");
     innerGroup.addPanel(new DOMRect(0, 25, 50, 25), "bottom");
-    mountAxis(innerGroup);
+    mountGroup(innerGroup);
 
     expect(
       serialize(
@@ -122,7 +131,7 @@ describe("findMatchingHitRegions", () => {
     const group = mockGroup(new DOMRect(0, 0, 100, 50));
     group.addPanel(new DOMRect(0, 0, 50, 50), "left");
     group.addPanel(new DOMRect(50, 0, 50, 50), "right");
-    mountAxis(group);
+    mountGroup(group);
 
     const otherDocument = document.implementation.createHTMLDocument();
 
@@ -135,11 +144,31 @@ describe("findMatchingHitRegions", () => {
     ).toMatchInlineSnapshot(`"[]"`);
   });
 
+  test("skips detached groups until they are reattached", () => {
+    const group = mockGroup(new DOMRect(0, 0, 100, 50));
+    group.addPanel(new DOMRect(0, 0, 50, 50), "left");
+    group.addPanel(new DOMRect(50, 0, 50, 50), "right");
+    mountGroup(group);
+
+    const event = mockPointerEvent({ clientX: 50 });
+    const measure = vi.spyOn(group.element, "getBoundingClientRect");
+    group.element.remove();
+    expect(findMatchingHitRegions(event, getMountedAxes(), document)).toEqual(
+      []
+    );
+    expect(measure).not.toHaveBeenCalled();
+
+    document.body.appendChild(group.element);
+    expect(
+      findMatchingHitRegions(event, getMountedAxes(), document)
+    ).toHaveLength(1);
+  });
+
   test("should skip disabled groups", () => {
     const group = mockGroup(new DOMRect(0, 0, 100, 50), { disabled: true });
     group.addPanel(new DOMRect(0, 0, 50, 50), "left");
     group.addPanel(new DOMRect(50, 0, 50, 50), "right");
-    mountAxis(group);
+    mountGroup(group);
 
     expect(serialize(mockPointerEvent({ clientX: 50 }), getMountedAxes()))
       .toMatchInlineSnapshot(`
@@ -152,7 +181,7 @@ describe("findMatchingHitRegions", () => {
     group.addPanel(new DOMRect(0, 0, 50, 50), "left");
     group.addSeparator(new DOMRect(50, 0, 0, 50), "separator");
     group.addPanel(new DOMRect(50, 0, 50, 50), "right");
-    mountAxis(group);
+    mountGroup(group);
 
     const spies = [
       ...group.items.map(({ element }) =>
@@ -193,7 +222,7 @@ describe("findMatchingHitRegions", () => {
     });
     group.addPanel(new DOMRect(0, 0, 4, 50), "top");
     group.addPanel(new DOMRect(0, 50, 4, 50), "bottom");
-    mountAxis(group);
+    mountGroup(group);
 
     expect(
       serialize(

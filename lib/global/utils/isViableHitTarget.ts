@@ -49,9 +49,10 @@ export function isViableHitTarget({
     return true;
   }
 
-  if (!pointerEventTarget.isConnected || !axisElement.isConnected) {
+  if (!pointerEventTarget.isConnected) {
     // The target may have been removed from the DOM while the event was being dispatched;
-    // a detached element can't be above the separator (and stacking order can't be compared without a common ancestor)
+    // a detached element can't be above the separator (and stacking order can't be compared without a common ancestor);
+    // detached axes are skipped earlier, by findMatchingHitRegions
     return true;
   }
 
