@@ -980,6 +980,34 @@ describe("useDefaultLayout", () => {
         expect(storage.setItem).not.toHaveBeenCalled();
       });
 
+      test("returns matching legacy layout when panel ids differ in case", () => {
+        // Version 3 sorted with localeCompare ("main,Sidebar"), not by code unit ("Sidebar,main")
+        const { storage } = mockLayoutStorage({
+          groupId: "test-group-id",
+          legacyLayout: {
+            "main,Sidebar": {
+              expandToSizes: {},
+              layout: [30, 70]
+            }
+          },
+          matchV3: true,
+          panelIds: ["Sidebar", "main"]
+        });
+
+        const { result } = renderHook(() =>
+          useDefaultLayout({
+            id: "test-group-id",
+            panelIds: ["Sidebar", "main"],
+            storage
+          })
+        );
+
+        expect(result.current.defaultLayout).toEqual({
+          Sidebar: 30,
+          main: 70
+        });
+      });
+
       test("prefers matching modern layouts if both are present", () => {
         const { keyV3, keyV4, storage } = mockLayoutStorage({
           groupId: "test-group-id",
