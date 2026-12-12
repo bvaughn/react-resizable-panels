@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.27.3
 
 - Fix `useDefaultLayout` not importing a layout saved by version 3 when the `panelIds` param is not in alphabetical order (e.g. `["left", "center", "right"]`). - [#864](https://github.com/bvaughn/react-resizable-panels/pull/864)
 - Fix a mounted `Group` whose element has been removed from the document still responding to pointer events (e.g. showing a resize cursor near the top-left corner of the viewport). - [#865](https://github.com/bvaughn/react-resizable-panels/pull/865)
