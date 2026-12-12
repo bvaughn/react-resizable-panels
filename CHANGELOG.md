@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Fix `useDefaultLayout` not importing a version 3 layout when the `panelIds` param is not in alphabetical order (e.g. `["left", "center", "right"]`). - [#864](https://github.com/bvaughn/react-resizable-panels/pull/864)
+- Fix `useDefaultLayout` not importing a layout saved by version 3 when the `panelIds` param is not in alphabetical order (e.g. `["left", "center", "right"]`). - [#864](https://github.com/bvaughn/react-resizable-panels/pull/864)
 
 ## 4.27.2
 
