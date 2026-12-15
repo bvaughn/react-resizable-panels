@@ -1,5 +1,16 @@
-import { Box, Callout, ExternalLink, Header } from "react-lib-tools";
+import {
+  Box,
+  Callout,
+  Code,
+  ExternalLink,
+  Header,
+  SectionHeader
+} from "react-lib-tools";
+import { html as MoveToMenuHTML } from "../../public/generated/examples/WorkspaceMoveToMenu.json";
 import { Link } from "../components/Link";
+import { DemoWorkspace } from "../components/workspace/WorkspaceDemo";
+import { initialModel } from "./examples/WorkspaceModel";
+import { MoveToMenu } from "./examples/WorkspaceMoveToMenu";
 
 export default function WorkspaceKeyboardRoute() {
   return (
@@ -108,6 +119,44 @@ export default function WorkspaceKeyboardRoute() {
         components set the ARIA attributes their toggles need (
         <code>aria-expanded</code> and <code>aria-pressed</code>).
       </div>
+      <SectionHeader>Moving tabs from a menu</SectionHeader>
+      <div>
+        Dragging a tab, or moving it with <kbd>Ctrl</kbd>+<kbd>M</kbd>, means
+        finding the place to move it to on the screen. A menu that lists those
+        places is an alternative that works with any input (e.g. switch access,
+        or a pointer that can't drag; see{" "}
+        <ExternalLink href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html">
+          WCAG 2.5.7 Dragging Movements
+        </ExternalLink>
+        ). The <code>moveTab</code> method of the{" "}
+        <Link to="/imperative-api/workspace">imperative API</Link> (also
+        returned by{" "}
+        <Link to="/hooks/use-parent-workspace">
+          <code>useParentWorkspace</code>
+        </Link>
+        ) moves a tab to any place a drop could. For example, a tabset's toolbar
+        can offer to move its selected tab into another tabset, into a new
+        tabset beside its own, or to an edge of the workspace:
+      </div>
+      <Code html={MoveToMenuHTML} />
+      <div>
+        In the workspace below, open the "Move to…" menu in a tabset's toolbar
+        (or focus it and press <kbd>Enter</kbd>, choose a place with the arrow
+        keys, and press <kbd>Enter</kbd> again).
+      </div>
+      <DemoWorkspace
+        defaultModel={initialModel}
+        renderTabsetToolbar={(tabset) => <MoveToMenu tabset={tabset} />}
+        showResetButton
+      />
+      <Callout>
+        Like the rest of the imperative API, <code>moveTab</code> isn't
+        restricted by <code>disableDrag</code> or <code>disableDrop</code> (so
+        the menu checks the tab's <code>disableDrag</code> flag itself), and
+        isn't passed to <code>onBeforeModelChange</code>; it's reported to{" "}
+        <code>onModelChanged</code> with the <code>"move"</code> reason (and{" "}
+        <code>isUserInteraction: false</code>).
+      </Callout>
     </Box>
   );
 }
