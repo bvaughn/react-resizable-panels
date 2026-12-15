@@ -21,6 +21,7 @@ import type {
   RegisteredResizeItem,
   RegisteredSeparator
 } from "../../global/types";
+import { calculateSeparatorToItems } from "../../global/dom/calculateSeparatorToItems";
 import { layoutsEqual } from "../../global/utils/layoutsEqual";
 import { recordAxisLayoutChange } from "../../global/utils/recordAxisLayoutChange";
 import { useForceUpdate } from "../../shared/hooks/useForceUpdate";
@@ -43,6 +44,7 @@ import type {
 } from "../types";
 import { GroupContext } from "../contexts/GroupContext";
 import { isInDocumentOrder } from "../utils/isInDocumentOrder";
+import { isInOffsetOrder } from "../utils/isInOffsetOrder";
 import { toFlexGrow } from "../utils/toFlexGrow";
 import { ResizePreview } from "./ResizePreview";
 import { sortByDocumentPosition } from "../utils/sortByDocumentPosition";
@@ -350,6 +352,58 @@ function GroupComponent({
       }
     }
 
+    // Panels/Separators are sorted by their offsets, which may be stale if they swap places on screen without re-registering,
+    // e.g. if the Group was mounted in a hidden DOM subtree (where every element has the same offset) and then shown within dir="rtl",
+    // or if the direction changed after the Group was mounted.
+    // Re-sort them (in place, since the registered Group shares these arrays) and refresh the state derived from their order,
+    // since keyboard resizing (and the separator's ARIA values) depends on the order of the panels beside each separator.
+    const resortIfOffsetOrderIsStale = () => {
+      const rect = element.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) {
+        // Elements in a hidden DOM subtree have no offsets to compare
+        return;
+      }
+
+      const state = getMountedAxisState(id);
+      if (
+        !state ||
+        (isInOffsetOrder(orientation, inMemoryValues.panels) &&
+          isInOffsetOrder(orientation, inMemoryValues.separators))
+      ) {
+        return;
+      }
+
+      const { panels, separators } = inMemoryValues;
+      panels.splice(
+        0,
+        panels.length,
+        ...sortByElementOffset(orientation, panels)
+      );
+      separators.splice(
+        0,
+        separators.length,
+        ...sortByElementOffset(orientation, separators)
+      );
+
+      updateMountedAxis(group, {
+        ...state,
+        derivedItemConstraints: calculateItemConstraints(group, state.axisSize),
+        separatorToItems: calculateSeparatorToItems(group)
+      });
+    };
+
+    // Check before keyboard resizing (which requires a focused separator) since a change in direction may not resize anything
+    const onFocusIn = (event: FocusEvent) => {
+      if (
+        inMemoryValues.separators.some(
+          (separator) => separator.element === event.target
+        )
+      ) {
+        resortIfOffsetOrderIsStale();
+      }
+    };
+    element.addEventListener("focusin", onFocusIn);
+
     const removeChangeEventListener = subscribeToMountedAxis(id, (event) => {
       const {
         defaultLayoutDeferred,
@@ -379,6 +433,11 @@ function GroupComponent({
         requestedLayout
       });
 
+      if (event.prev?.defaultLayoutDeferred) {
+        // The Group has just been shown (e.g. it was mounted in a hidden DOM subtree)
+        resortIfOffsetOrderIsStale();
+      }
+
       // Lastly notify layout-change(d) handlers of the update
       const interactionState = getInteractionState();
       const isCompleted =
@@ -397,6 +456,7 @@ function GroupComponent({
     return () => {
       registeredGroupRef.current = null;
 
+      element.removeEventListener("focusin", onFocusIn);
       unmountGroup();
       removeChangeEventListener();
     };

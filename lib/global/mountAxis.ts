@@ -6,8 +6,8 @@ import {
 import { assert } from "../shared/utils/assert";
 import type { CaughtError } from "../shared/utils/CaughtError";
 import { calculateAvailableAxisSize } from "./dom/calculateAvailableAxisSize";
-import { calculateHitRegions } from "./dom/calculateHitRegions";
 import { calculateItemConstraints } from "./dom/calculateItemConstraints";
+import { calculateSeparatorToItems } from "./dom/calculateSeparatorToItems";
 import { onDocumentContextMenu } from "./event-handlers/onDocumentContextMenu";
 import { onDocumentDoubleClick } from "./event-handlers/onDocumentDoubleClick";
 import { onDocumentKeyDown } from "./event-handlers/onDocumentKeyDown";
@@ -27,7 +27,6 @@ import {
   startAxisChangeBatch,
   updateMountedAxis
 } from "./mutable-state/axes";
-import type { SeparatorToItemsMap } from "./mutable-state/types";
 import type { RegisteredResizeAxis } from "./types";
 import { getDefaultLayout } from "./utils/getDefaultLayout";
 import { normalizeLayout } from "./utils/normalizeLayout";
@@ -159,17 +158,6 @@ export function mountAxis(axis: RegisteredResizeAxis) {
     (ownerDocumentReferenceCounts.get(ownerDocument) ?? 0) + 1
   );
 
-  const separatorToItems: SeparatorToItemsMap = new Map();
-
-  // Include disabled separators because enabling them later does not rebuild this map.
-  // The keyboard handler checks disabled state before resizing.
-  const hitRegions = calculateHitRegions({ axis, includeDisabled: true });
-  hitRegions.forEach((hitRegion) => {
-    if (hitRegion.separator) {
-      separatorToItems.set(hitRegion.separator, hitRegion.items);
-    }
-  });
-
   updateMountedAxis(axis, {
     defaultLayoutDeferred: axisSize === 0,
     derivedItemConstraints,
@@ -180,7 +168,7 @@ export function mountAxis(axis: RegisteredResizeAxis) {
       itemIds: axis.items.map(({ id }) => id),
       layout: defaultLayoutUnsafe
     }),
-    separatorToItems
+    separatorToItems: calculateSeparatorToItems(axis)
   });
 
   axis.separators.forEach((separator) => {
