@@ -153,6 +153,176 @@ describe("Separator", () => {
     }
   );
 
+  describe("panels that swap places on screen", () => {
+    // Left to right: [left][right]; right to left (e.g. within dir="rtl"): [right][left]
+    const setBounds = (direction: "hidden" | "ltr" | "rtl") =>
+      setElementBoundsFunction((element) => {
+        if (direction === "hidden") {
+          return new DOMRect(0, 0, 0, 0);
+        }
+
+        switch (element.id) {
+          case "group": {
+            return new DOMRect(0, 0, 100, 50);
+          }
+          case "left": {
+            return new DOMRect(direction === "ltr" ? 0 : 50, 0, 50, 50);
+          }
+          case "separator": {
+            return new DOMRect(50, 0, 0, 50);
+          }
+          case "right": {
+            return new DOMRect(direction === "ltr" ? 50 : 0, 0, 50, 50);
+          }
+        }
+      });
+
+    const groupRef = createRef<GroupImperativeHandle>();
+    const ui = (
+      <Group groupRef={groupRef} id="group">
+        <Panel collapsible id="left" />
+        <Separator id="separator" />
+        <Panel collapsible id="right" />
+      </Group>
+    );
+
+    test.each(["ltr", "rtl"] as const)(
+      "arrow keys move the separator in the direction of the arrow when mounted %s",
+      async (direction) => {
+        setBounds(direction);
+        render(ui);
+        act(() => screen.getByRole("separator").focus());
+
+        await userEvent.keyboard("{ArrowLeft}");
+        expect(groupRef.current!.getLayout()).toEqual(
+          direction === "ltr"
+            ? { left: 45, right: 55 }
+            : { left: 55, right: 45 }
+        );
+      }
+    );
+
+    test("arrow keys move the separator in the direction of the arrow after a change to right to left", async () => {
+      setBounds("ltr");
+      render(ui);
+      setBounds("rtl");
+      act(() => screen.getByRole("separator").focus());
+
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(groupRef.current!.getLayout()).toEqual({ left: 55, right: 45 });
+
+      await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+      expect(groupRef.current!.getLayout()).toEqual({ left: 45, right: 55 });
+    });
+
+    test("a resized layout survives a change to right to left", () => {
+      const onLayoutChanged = vi.fn();
+      setBounds("ltr");
+      render(
+        <Group groupRef={groupRef} id="group" onLayoutChanged={onLayoutChanged}>
+          <Panel collapsible id="left" />
+          <Separator id="separator" />
+          <Panel collapsible id="right" />
+        </Group>
+      );
+      act(() => groupRef.current!.setLayout({ left: 30, right: 70 }));
+      onLayoutChanged.mockClear();
+
+      setBounds("rtl");
+      act(() => screen.getByRole("separator").focus());
+
+      expect(groupRef.current!.getLayout()).toEqual({ left: 30, right: 70 });
+      expect(onLayoutChanged).not.toHaveBeenCalled();
+    });
+
+    test("a preserve-pixel-size panel keeps its pixel size when the Group is resized and changes to right to left", () => {
+      const setSizedBounds = (groupSize: number, rtl: boolean) =>
+        setElementBoundsFunction((element) => {
+          const half = groupSize / 2;
+          switch (element.id) {
+            case "group": {
+              return new DOMRect(0, 0, groupSize, 50);
+            }
+            case "left": {
+              return new DOMRect(rtl ? half : 0, 0, half, 50);
+            }
+            case "separator": {
+              return new DOMRect(half, 0, 0, 50);
+            }
+            case "right": {
+              return new DOMRect(rtl ? 0 : half, 0, half, 50);
+            }
+          }
+        });
+
+      setSizedBounds(100, false);
+      render(
+        <Group groupRef={groupRef} id="group">
+          <Panel groupResizeBehavior="preserve-pixel-size" id="left" />
+          <Separator id="separator" />
+          <Panel id="right" />
+        </Group>
+      );
+      act(() => groupRef.current!.setLayout({ left: 30, right: 70 }));
+
+      setSizedBounds(200, true);
+      act(() => screen.getByRole("separator").focus());
+
+      // The left panel keeps its 30px
+      expect(groupRef.current!.getLayout()).toEqual({ left: 15, right: 85 });
+    });
+
+    test("a drag that focuses the separator after a change to right to left is not cancelled", async () => {
+      const setWideBounds = (rtl: boolean) =>
+        setElementBoundsFunction((element) => {
+          switch (element.id) {
+            case "group": {
+              return new DOMRect(0, 0, 110, 50);
+            }
+            case "left": {
+              return new DOMRect(rtl ? 60 : 0, 0, 50, 50);
+            }
+            case "separator": {
+              return new DOMRect(50, 0, 10, 50);
+            }
+            case "right": {
+              return new DOMRect(rtl ? 0 : 60, 0, 50, 50);
+            }
+          }
+        });
+
+      setWideBounds(false);
+      render(ui);
+      setWideBounds(true);
+
+      await moveSeparator(25);
+
+      // The left panel is on the right, so moving the separator right shrinks it
+      expect(groupRef.current!.getLayout().left).toBeLessThan(50);
+    });
+
+    test("the primary panel is the same as if mounted right to left when mounted hidden and then shown right to left", async () => {
+      setBounds("hidden");
+      render(ui);
+      act(() => {
+        setBounds("rtl");
+      });
+
+      const separator = screen.getByRole("separator");
+      expect(separator.getAttribute("aria-controls")).toBe("right");
+
+      act(() => separator.focus());
+
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(groupRef.current!.getLayout()).toEqual({ left: 55, right: 45 });
+      expect(separator.getAttribute("aria-valuenow")).toBe("45");
+
+      // Enter collapses the primary panel
+      await userEvent.keyboard("{Enter}");
+      expect(groupRef.current!.getLayout()).toEqual({ left: 100, right: 0 });
+    });
+  });
+
   describe("disabled prop", () => {
     test("keyboard resizing follows changes to disabled state", async () => {
       setElementBoundsFunction(

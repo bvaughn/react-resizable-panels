@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix keyboard resizing (and a `Separator`'s ARIA values) acting on the wrong panel after panels swap places on screen, e.g. a `Group` mounted while hidden and then shown within `dir="rtl"`. - [#866](https://github.com/bvaughn/react-resizable-panels/issues/866)
+
 ## 4.27.3
 
 - Fix `useDefaultLayout` not importing a layout saved by version 3 when the `panelIds` param is not in alphabetical order (e.g. `["left", "center", "right"]`). - [#864](https://github.com/bvaughn/react-resizable-panels/pull/864)
