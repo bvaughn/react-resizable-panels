@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 4.27.4
 
-- Fix keyboard resizing (and a `Separator`'s ARIA values) acting on the wrong panel after panels swap places on screen, e.g. a `Group` mounted while hidden and then shown within `dir="rtl"`. - [#866](https://github.com/bvaughn/react-resizable-panels/issues/866)
+- Fix keyboard resizing (and a `Separator`'s ARIA values) acting on the wrong panel after panels swap places on screen, e.g. a `Group` mounted while hidden and then shown within `dir="rtl"`. - [#867](https://github.com/bvaughn/react-resizable-panels/pull/867)
 
 ## 4.27.3
 
