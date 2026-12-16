@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix a `Panel` whose `defaultSize` has no unit (e.g. `"25"`, which means 25%) not being sized before the `Group` mounts, causing layout shift when server rendering.
+
 ## 4.27.4
 
 - Fix keyboard resizing (and a `Separator`'s ARIA values) acting on the wrong panel after panels swap places on screen, e.g. a `Group` mounted while hidden and then shown within `dir="rtl"`. - [#867](https://github.com/bvaughn/react-resizable-panels/pull/867)

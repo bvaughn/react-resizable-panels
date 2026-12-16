@@ -9,6 +9,7 @@ import {
   type CSSProperties
 } from "react";
 import { subscribeToMountedAxis } from "../../global/mutable-state/axes";
+import { parseSizeAndUnit } from "../../global/styles/parseSizeAndUnit";
 import type { RegisteredResizeItem } from "../../global/types";
 import { useCustomMemo } from "../../shared/hooks/useCustomMemo";
 import { useId } from "../../shared/hooks/useId";
@@ -161,10 +162,12 @@ function PanelComponent({
   if (flexGrow !== undefined) {
     panelStyles = { flexGrow };
   } else if (defaultSize !== undefined) {
+    // CSS requires a unit, but sizes without one are percentages (e.g. "25" is 25%)
+    const [size, unit] = parseSizeAndUnit(defaultSize);
     panelStyles = {
       flexGrow: undefined,
       flexShrink: undefined,
-      flexBasis: defaultSize
+      flexBasis: `${size}${unit}`
     };
   } else {
     panelStyles = { flexGrow: 1 };
