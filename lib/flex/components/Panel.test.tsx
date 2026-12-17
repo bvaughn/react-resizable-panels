@@ -54,6 +54,33 @@ describe("Panel", () => {
     }
   );
 
+  test.each([
+    ["25", "25%"],
+    ["25%", "25%"],
+    ["100px", "100px"],
+    [100, "100px"],
+    ["15rem", "15rem"],
+    ["20PX", "20px"],
+    ["25 ", "25%"],
+    ["33.3", "33.3%"]
+  ])(
+    "defaultSize %s sizes the panel before mount (e.g. when server rendering)",
+    async (defaultSize, expectedFlexBasis) => {
+      const { renderToString } = await import("react-dom/server");
+
+      const container = document.createElement("div");
+      container.innerHTML = renderToString(
+        <Group>
+          <Panel id="left" />
+          <Panel defaultSize={defaultSize} id="right" />
+        </Group>
+      );
+
+      const right = container.querySelector("#right") as HTMLDivElement;
+      expect(right.style.flexBasis).toBe(expectedFlexBasis);
+    }
+  );
+
   describe("onResize prop", () => {
     test("should only register an onResize callback (and be observed) if the prop is provided", () => {
       const { rerender } = render(
