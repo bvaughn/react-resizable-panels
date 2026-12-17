@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Fix a `Panel` whose `defaultSize` has no unit (e.g. `"25"`, which means 25%) not being sized before the `Group` mounts, causing layout shift when server rendering.
+- Fix a `Panel` whose `defaultSize` has no unit (e.g. `"25"`, which means 25%) not being sized before the `Group` mounts, causing a layout shift when server rendering. - [#868](https://github.com/bvaughn/react-resizable-panels/pull/868)
 
 ## 4.27.4
 

@@ -59,7 +59,10 @@ describe("Panel", () => {
     ["25%", "25%"],
     ["100px", "100px"],
     [100, "100px"],
-    ["15rem", "15rem"]
+    ["15rem", "15rem"],
+    ["20PX", "20px"],
+    ["25 ", "25%"],
+    ["33.3", "33.3%"]
   ])(
     "defaultSize %s sizes the panel before mount (e.g. when server rendering)",
     async (defaultSize, expectedFlexBasis) => {
