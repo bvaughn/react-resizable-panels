@@ -1,5 +1,7 @@
 import { assert } from "../../shared/utils/assert";
 import type { Layout, ResizeItemConstraints } from "../types";
+import { compareLayoutNumbers } from "./compareLayoutNumbers";
+import { formatLayoutNumber } from "./formatLayoutNumber";
 import { layoutNumbersEqual } from "./layoutNumbersEqual";
 import { validateItemSize } from "./validateItemSize";
 
@@ -81,6 +83,29 @@ export function validateAxisLayout({
         nextLayout[index] = safeSize;
 
         // Once we've used up the remainder, bail
+        if (layoutNumbersEqual(remainingSize, 0)) {
+          break;
+        }
+      }
+    }
+  }
+
+  // Giving left over space to a collapsed panel can overshoot, because it can't be smaller than its min size (or be collapsed)
+  // e.g. if the other panels are at their max sizes, and the space that's left over is more than half of the collapsed panel's min size
+  // Take the extra space back from panels that can spare it (without collapsing them) so that the layout still adds up to 100
+  if (remainingSize < 0 && !layoutNumbersEqual(remainingSize, 0)) {
+    for (let index = 0; index < itemConstraints.length; index++) {
+      const { collapsedSize, collapsible, minSize } = itemConstraints[index];
+      const prevSize = nextLayout[index];
+      if (collapsible && layoutNumbersEqual(prevSize, collapsedSize)) {
+        continue;
+      }
+
+      const safeSize = Math.max(prevSize + remainingSize, minSize);
+      if (compareLayoutNumbers(safeSize, prevSize) < 0) {
+        remainingSize += prevSize - safeSize;
+        nextLayout[index] = formatLayoutNumber(safeSize);
+
         if (layoutNumbersEqual(remainingSize, 0)) {
           break;
         }
