@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Fix a `Group`'s layout adding up to more than 100% (rendering panels below their `minSize`) when space that other panels can't use because of their `maxSize` expands a collapsed panel, e.g. after the `Group` is resized. - [#870](https://github.com/bvaughn/react-resizable-panels/pull/870)
+- Fix a collapsed `Panel` (or `Grid` track) whose `collapsedSize` is not a percentage (e.g. `"48px"`) not being restored to its pre-collapse size by `expand()` or the <kbd>Enter</kbd> key after the `Group` (or `Grid`) was resized; it stayed collapsed or expanded to the wrong size.
 
 ## 4.27.5
 

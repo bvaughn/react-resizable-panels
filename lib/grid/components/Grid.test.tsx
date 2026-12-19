@@ -637,15 +637,20 @@ describe("Grid", () => {
       }
     );
 
-    test.each(["column", "row"] as const)(
-      "keyboard expand restores a collapsed preserve-pixel-size %s to its pre-collapse size after a resize",
-      (axis) => {
+    test.each([
+      ["column", 0],
+      ["row", 0],
+      ["column", 20],
+      ["row", 20]
+    ] as const)(
+      "keyboard expand restores a collapsed preserve-pixel-size %s to its pre-collapse size after a resize (collapsedSize: %ipx)",
+      (axis, collapsedSize) => {
         const gridRef = createRef<GridImperativeHandle>();
         const gridlineRef = createRef<HTMLDivElement>();
         mockGridLayout({ gridRef, width: 400, height: 400 });
         const tracks: GridTrackProps[] = [
           {
-            collapsedSize: 0,
+            collapsedSize,
             collapsible: true,
             defaultSize: 100,
             groupResizeBehavior: "preserve-pixel-size",

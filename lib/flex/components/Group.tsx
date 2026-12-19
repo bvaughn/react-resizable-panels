@@ -428,6 +428,7 @@ function GroupComponent({
         axis: group,
         layout,
         prevAxisSize: prev?.axisSize,
+        prevItemConstraints: prev?.derivedItemConstraints,
         prevLayout: prev?.layout,
         requestedAxisSize,
         requestedLayout

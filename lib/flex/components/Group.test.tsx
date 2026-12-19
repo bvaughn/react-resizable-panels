@@ -1182,6 +1182,63 @@ describe("Group", () => {
       }
     );
 
+    // A pixel collapsedSize is a different percentage after the group is resized,
+    // which should not be mistaken for the panel having just been collapsed
+    test.each([
+      ["keyboard", "preserve-pixel-size", 800, 25],
+      ["keyboard", "preserve-relative-size", 800, 50],
+      ["keyboard", "preserve-pixel-size", 300, 66.667],
+      ["keyboard", "preserve-relative-size", 300, 50],
+      ["imperative", "preserve-pixel-size", 800, 25],
+      ["imperative", "preserve-relative-size", 800, 50],
+      ["imperative", "preserve-pixel-size", 300, 66.667],
+      ["imperative", "preserve-relative-size", 300, 50]
+    ] as const)(
+      "%s expand restores a %s panel with a pixel collapsedSize after the group was resized to %ipx",
+      async (trigger, groupResizeBehavior, groupSize, expandedSize) => {
+        resizeGroup(400);
+
+        const groupRef = createRef<GroupImperativeHandle>();
+        const panelRef = createRef<PanelImperativeHandle>();
+        const separatorRef = createRef<HTMLDivElement>();
+        render(
+          <Group groupRef={groupRef} id="group">
+            <Panel
+              collapsedSize="20px"
+              collapsible
+              defaultSize={200}
+              groupResizeBehavior={groupResizeBehavior}
+              id="left"
+              minSize={100}
+              panelRef={panelRef}
+            />
+            <Separator elementRef={separatorRef} id="separator" />
+            <Panel id="right" />
+          </Group>
+        );
+        expect(groupRef.current!.getLayout()).toEqual({ left: 50, right: 50 });
+
+        const toggle = () => {
+          if (trigger === "keyboard") {
+            fireEvent.keyDown(separatorRef.current!, { key: "Enter" });
+          } else if (panelRef.current!.isCollapsed()) {
+            panelRef.current!.expand();
+          } else {
+            panelRef.current!.collapse();
+          }
+        };
+
+        act(toggle);
+        expect(groupRef.current!.getLayout()).toEqual({ left: 5, right: 95 });
+
+        await act(() => resizeGroup(groupSize));
+        expect(panelRef.current!.isCollapsed()).toBe(true);
+
+        act(toggle);
+        expect(groupRef.current!.getLayout().left).toBeCloseTo(expandedSize, 1);
+      }
+    );
+
     test("keyboard expand restores the pre-collapse size when the group has not been resized", () => {
       resizeGroup(400);
 
