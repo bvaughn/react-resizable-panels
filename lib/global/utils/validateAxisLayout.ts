@@ -90,9 +90,10 @@ export function validateAxisLayout({
     }
   }
 
-  // Giving left over space to a collapsed panel can overshoot, because it can't be smaller than its min size (or be collapsed)
-  // e.g. if the other panels are at their max sizes, and the space that's left over is more than half of the collapsed panel's min size
-  // Take the extra space back from panels that can spare it (without collapsing them) so that the layout still adds up to 100
+  // A collapsed panel can only be collapsed or at least its min size, so giving it left over space can overshoot
+  // (e.g. when the other panels are at their max sizes and the left over space is at least half its min size)
+  // The previous pass only takes the excess back from panels after it; take whatever remains from any panel that can spare it
+  // (never below its min size, never from a collapsed panel)
   if (remainingSize < 0 && !layoutNumbersEqual(remainingSize, 0)) {
     for (let index = 0; index < itemConstraints.length; index++) {
       const { collapsedSize, collapsible, minSize } = itemConstraints[index];

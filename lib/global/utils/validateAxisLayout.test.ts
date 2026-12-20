@@ -174,7 +174,7 @@ describe("validateAxisLayout", () => {
 
     test("should total 100% when left over space expands a collapsed panel past what's left over", () => {
       // The first panel can only absorb 90%, so 10% is left over;
-      // that's more than halfway to the second panel's min size (so it expands) but less than its min size
+      // that's at least halfway to the second panel's min size (so it expands) but less than its min size
       expect(
         validateAxisLayout({
           layout: l([100, 0]),
@@ -185,6 +185,20 @@ describe("validateAxisLayout", () => {
         })
       ).toEqual(l([80, 20]));
 
+      // 15% is left over, which expands the second panel to its 20% min size; only the first panel can give back the 5% overshoot (the third is still collapsed)
+      expect(
+        validateAxisLayout({
+          layout: l([100, 0, 0]),
+          itemConstraints: c([
+            { maxSize: 85 },
+            { collapsible: true, minSize: 20 },
+            { collapsible: true, minSize: 20 }
+          ])
+        })
+      ).toEqual(l([80, 20, 0]));
+    });
+
+    test("should take back overshoot from panels after an expanded collapsed panel", () => {
       expect(
         validateAxisLayout({
           layout: l([50, 0, 50]),
