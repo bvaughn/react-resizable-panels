@@ -171,5 +171,58 @@ describe("validateAxisLayout", () => {
         })
       ).toEqual(l([10, 90]));
     });
+
+    test("should total 100% when left over space expands a collapsed panel past what's left over", () => {
+      // The first panel can only absorb 90%, so 10% is left over;
+      // that's at least halfway to the second panel's min size (so it expands) but less than its min size
+      expect(
+        validateAxisLayout({
+          layout: l([100, 0]),
+          itemConstraints: c([
+            { maxSize: 90 },
+            { collapsible: true, minSize: 20 }
+          ])
+        })
+      ).toEqual(l([80, 20]));
+
+      // 15% is left over, which expands the second panel to its 20% min size; only the first panel can give back the 5% overshoot (the third is still collapsed)
+      expect(
+        validateAxisLayout({
+          layout: l([100, 0, 0]),
+          itemConstraints: c([
+            { maxSize: 85 },
+            { collapsible: true, minSize: 20 },
+            { collapsible: true, minSize: 20 }
+          ])
+        })
+      ).toEqual(l([80, 20, 0]));
+    });
+
+    test("should take back overshoot from panels after an expanded collapsed panel", () => {
+      expect(
+        validateAxisLayout({
+          layout: l([50, 0, 50]),
+          itemConstraints: c([
+            { maxSize: 40 },
+            { collapsible: true, minSize: 20 },
+            { maxSize: 50 }
+          ])
+        })
+      ).toEqual(l([40, 20, 40]));
+    });
+
+    test("should not shrink other panels below their min sizes to make up for expanding a collapsed panel", () => {
+      // The first panel can only give up 5% before reaching its min size, so the second panel gives up the rest
+      expect(
+        validateAxisLayout({
+          layout: l([50, 50, 0]),
+          itemConstraints: c([
+            { maxSize: 45, minSize: 40 },
+            { maxSize: 45 },
+            { collapsible: true, minSize: 20 }
+          ])
+        })
+      ).toEqual(l([40, 40, 20]));
+    });
   });
 });

@@ -726,6 +726,54 @@ describe("Group", () => {
     });
   });
 
+  // A collapsed panel can't be smaller than its min size unless it stays collapsed,
+  // so the space that a max-size panel can't use must not push the layout past 100%
+  test("should keep the layout at 100% when the group grows past a max size beside a collapsed panel", async () => {
+    function mockElementBounds(groupSize: number) {
+      setElementBoundsFunction((element: HTMLElement) => {
+        switch (element.id) {
+          case "group": {
+            return new DOMRect(0, 0, groupSize, 50);
+          }
+          case "main": {
+            return new DOMRect(0, 0, groupSize, 50);
+          }
+          case "sidebar": {
+            return new DOMRect(groupSize, 0, 0, 50);
+          }
+        }
+      });
+    }
+
+    mockElementBounds(1000);
+
+    const groupRef = createRef<GroupImperativeHandle | null>();
+
+    render(
+      <Group
+        defaultLayout={{ main: 100, sidebar: 0 }}
+        groupRef={groupRef}
+        id="group"
+      >
+        <Panel id="main" maxSize="1000px" />
+        <Panel collapsible id="sidebar" minSize="200px" />
+      </Group>
+    );
+
+    expect(groupRef.current?.getLayout()).toEqual({ main: 100, sidebar: 0 });
+
+    await act(() => {
+      mockElementBounds(1100);
+    });
+
+    // The main panel can only be 1000px wide, which leaves 100px;
+    // that's enough to expand the sidebar to its min size (200px) as long as the main panel gives up the difference
+    expect(groupRef.current?.getLayout()).toEqual({
+      main: 81.818,
+      sidebar: 18.182
+    });
+  });
+
   describe("groupResizeBehavior", () => {
     function mockElementBounds({
       groupSize,
