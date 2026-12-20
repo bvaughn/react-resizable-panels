@@ -545,6 +545,7 @@ function GridComponent({
           axis,
           layout,
           prevAxisSize: prev?.axisSize,
+          prevItemConstraints: prev?.derivedItemConstraints,
           prevLayout: prev?.layout,
           requestedAxisSize,
           requestedLayout

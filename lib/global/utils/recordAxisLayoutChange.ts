@@ -18,6 +18,7 @@ export function recordAxisLayoutChange({
   axis,
   layout,
   prevAxisSize,
+  prevItemConstraints,
   prevLayout,
   requestedAxisSize,
   requestedLayout
@@ -26,6 +27,7 @@ export function recordAxisLayoutChange({
   axis: RegisteredResizeAxis;
   layout: Layout;
   prevAxisSize: number | undefined;
+  prevItemConstraints: ResizeItemConstraints[] | undefined;
   prevLayout: Layout | undefined;
   requestedAxisSize: number;
   requestedLayout: Layout;
@@ -44,8 +46,13 @@ export function recordAxisLayoutChange({
           constraints.collapsedSize,
           layout[constraints.itemId]
         );
+        // Compare the previous size with the previous collapsed size;
+        // a collapsed size that isn't a percentage (e.g. "50px") changes when the axis is resized
+        const prevConstraints = prevItemConstraints?.find(
+          (current) => current.itemId === constraints.itemId
+        );
         const wasCollapsed = layoutNumbersEqual(
-          constraints.collapsedSize,
+          (prevConstraints ?? constraints).collapsedSize,
           prevLayout[constraints.itemId]
         );
         if (isCollapsed && !wasCollapsed) {

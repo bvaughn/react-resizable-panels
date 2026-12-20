@@ -228,7 +228,10 @@ function GroupComponent({
         if (group && groupState) {
           updateMountedAxis(group, {
             ...groupState,
-            derivedItemConstraints: calculateItemConstraints(group)
+            derivedItemConstraints: calculateItemConstraints(
+              group,
+              groupState.axisSize
+            )
           });
         }
       },
@@ -428,6 +431,7 @@ function GroupComponent({
         axis: group,
         layout,
         prevAxisSize: prev?.axisSize,
+        prevItemConstraints: prev?.derivedItemConstraints,
         prevLayout: prev?.layout,
         requestedAxisSize,
         requestedLayout
