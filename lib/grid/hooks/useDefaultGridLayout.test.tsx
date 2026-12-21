@@ -69,6 +69,16 @@ describe("useDefaultGridLayout", () => {
       { columns, rows: [40, 60] },
       { columns, rows: equal }
     ],
+    [
+      { columns: {}, rows },
+      { columns: equal, rows }
+    ],
+    [
+      { columns: null, rows: null },
+      { columns: equal, rows: equal }
+    ],
+    [null, { columns: equal, rows: equal }],
+    [[], { columns: equal, rows: equal }],
     [{ columns }, { columns, rows: equal }],
     [{ rows }, { columns: equal, rows }]
   ])("restores only valid axes from %j", (saved, expected) => {

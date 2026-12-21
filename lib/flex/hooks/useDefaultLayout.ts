@@ -5,6 +5,7 @@ import {
   useRef,
   useSyncExternalStore
 } from "react";
+import { isLayout } from "../../global/utils/isLayout";
 import { getStorageKey } from "../utils/getStorageKey";
 import { readLegacyLayout } from "../utils/readLegacyLayout";
 import type {
@@ -91,20 +92,8 @@ export function useDefaultLayout({
 
         // Only accept Layout objects (ignore e.g. null, numbers, arrays, or empty objects).
         // The numeric-values check also rules out the legacy v3 format, which can share this key.
-        if (
-          parsed !== null &&
-          typeof parsed === "object" &&
-          !Array.isArray(parsed)
-        ) {
-          const values = Object.values(parsed);
-          if (
-            values.length > 0 &&
-            values.every(
-              (value) => typeof value === "number" && Number.isFinite(value)
-            )
-          ) {
-            return parsed as Layout;
-          }
+        if (isLayout(parsed)) {
+          return parsed;
         }
       } catch {
         // Ignore invalid layouts

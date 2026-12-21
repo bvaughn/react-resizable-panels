@@ -1,17 +1,8 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { LayoutChangedMeta, LayoutStorage } from "../../flex/types";
-import type { Layout } from "../../global/types";
+import { isLayout } from "../../global/utils/isLayout";
 import type { GridLayout } from "../types";
 import { subscribeToNothing } from "../../shared/utils/subscribeToNothing";
-
-function isAxisLayout(value: unknown): value is Layout {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    return false;
-  }
-
-  const sizes = Object.values(value);
-  return sizes.length > 0 && sizes.every(Number.isFinite);
-}
 
 /**
  * Saves and restores Grid layouts between page loads.
@@ -54,10 +45,10 @@ export function useDefaultGridLayout({
       try {
         const parsed = JSON.parse(defaultLayoutString);
         const layout: Partial<GridLayout> = {};
-        if (isAxisLayout(parsed?.columns)) {
+        if (isLayout(parsed?.columns)) {
           layout.columns = parsed.columns;
         }
-        if (isAxisLayout(parsed?.rows)) {
+        if (isLayout(parsed?.rows)) {
           layout.rows = parsed.rows;
         }
         if (layout.columns || layout.rows) {
