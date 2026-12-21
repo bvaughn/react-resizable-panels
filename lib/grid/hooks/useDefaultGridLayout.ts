@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { LayoutChangedMeta, LayoutStorage } from "../../flex/types";
+import { isLayout } from "../../global/utils/isLayout";
 import type { GridLayout } from "../types";
 import { subscribeToNothing } from "../../shared/utils/subscribeToNothing";
 
@@ -43,8 +44,15 @@ export function useDefaultGridLayout({
     if (defaultLayoutString) {
       try {
         const parsed = JSON.parse(defaultLayoutString);
-        if (parsed !== null && typeof parsed === "object") {
-          return parsed;
+        const layout: Partial<GridLayout> = {};
+        if (isLayout(parsed?.columns)) {
+          layout.columns = parsed.columns;
+        }
+        if (isLayout(parsed?.rows)) {
+          layout.rows = parsed.rows;
+        }
+        if (layout.columns || layout.rows) {
+          return layout;
         }
       } catch {
         // Ignore invalid layouts

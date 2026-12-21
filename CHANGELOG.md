@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix a `Grid` crashing on mount when the layout saved by `useDefaultGridLayout` has a malformed `columns` or `rows` value (e.g. `null`, an array, or non-numeric sizes); invalid axes are now ignored and valid ones are still restored. - [#872](https://github.com/bvaughn/react-resizable-panels/pull/872)
+
 ## 4.27.6
 
 - Fix a `Group`'s layout adding up to more than 100% (rendering panels below their `minSize`) when space that other panels can't use because of their `maxSize` expands a collapsed panel, e.g. after the `Group` is resized. - [#870](https://github.com/bvaughn/react-resizable-panels/pull/870)

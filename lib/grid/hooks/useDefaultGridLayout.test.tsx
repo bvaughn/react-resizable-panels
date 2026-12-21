@@ -46,6 +46,53 @@ function TestGrid({
 }
 
 describe("useDefaultGridLayout", () => {
+  const equal = { "0": 50, "1": 50 };
+  const columns = { "0": 25, "1": 75 };
+  const rows = { "0": 40, "1": 60 };
+
+  test.each([
+    [{ columns: null }, { columns: equal, rows: equal }],
+    [{ rows: null }, { columns: equal, rows: equal }],
+    [
+      { columns: null, rows },
+      { columns: equal, rows }
+    ],
+    [
+      { columns, rows: null },
+      { columns, rows: equal }
+    ],
+    [
+      { columns: { "0": "25", "1": 75 }, rows },
+      { columns: equal, rows }
+    ],
+    [
+      { columns, rows: [40, 60] },
+      { columns, rows: equal }
+    ],
+    [
+      { columns: {}, rows },
+      { columns: equal, rows }
+    ],
+    [
+      { columns: null, rows: null },
+      { columns: equal, rows: equal }
+    ],
+    [null, { columns: equal, rows: equal }],
+    [[], { columns: equal, rows: equal }],
+    [{ columns }, { columns, rows: equal }],
+    [{ rows }, { columns: equal, rows }]
+  ])("restores only valid axes from %j", (saved, expected) => {
+    setDefaultElementBounds(new DOMRect(0, 0, 100, 100));
+
+    const storage = createStorage({
+      "react-resizable-panels:grid:test": JSON.stringify(saved)
+    });
+    const gridRef = createRef<GridImperativeHandle>();
+
+    render(<TestGrid gridRef={gridRef} storage={storage} />);
+    expect(gridRef.current!.getLayout()).toEqual(expected);
+  });
+
   test("saves and restores layouts", () => {
     setDefaultElementBounds(new DOMRect(0, 0, 100, 100));
 
