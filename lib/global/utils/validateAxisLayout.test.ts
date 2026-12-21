@@ -224,5 +224,42 @@ describe("validateAxisLayout", () => {
         })
       ).toEqual(l([40, 40, 20]));
     });
+
+    test("should expand a collapsed panel when it's the only panel that can take the left over space", () => {
+      // The first panel can only absorb 90%, so 10% is left over;
+      // that's less than halfway to the second panel's min size, but the second panel is the only one that can take it
+      expect(
+        validateAxisLayout({
+          layout: l([100, 0]),
+          itemConstraints: c([
+            { maxSize: 90 },
+            { collapsible: true, minSize: 30 }
+          ])
+        })
+      ).toEqual(l([70, 30]));
+
+      // Same with a collapsed size: the left over 10% doesn't reach the threshold between 5% and 40%
+      expect(
+        validateAxisLayout({
+          layout: l([95, 5]),
+          itemConstraints: c([
+            { maxSize: 85 },
+            { collapsible: true, collapsedSize: 5, minSize: 40 }
+          ])
+        })
+      ).toEqual(l([60, 40]));
+
+      // Only one of the collapsed panels has to expand
+      expect(
+        validateAxisLayout({
+          layout: l([100, 0, 0]),
+          itemConstraints: c([
+            { maxSize: 90 },
+            { collapsible: true, minSize: 30 },
+            { collapsible: true, minSize: 30 }
+          ])
+        })
+      ).toEqual(l([70, 30, 0]));
+    });
   });
 });

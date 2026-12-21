@@ -726,26 +726,26 @@ describe("Group", () => {
     });
   });
 
+  function mockMainAndSidebarBounds(groupSize: number) {
+    setElementBoundsFunction((element: HTMLElement) => {
+      switch (element.id) {
+        case "group": {
+          return new DOMRect(0, 0, groupSize, 50);
+        }
+        case "main": {
+          return new DOMRect(0, 0, groupSize, 50);
+        }
+        case "sidebar": {
+          return new DOMRect(groupSize, 0, 0, 50);
+        }
+      }
+    });
+  }
+
   // A collapsed panel can't be smaller than its min size unless it stays collapsed,
   // so the space that a max-size panel can't use must not push the layout past 100%
   test("should keep the layout at 100% when the group grows past a max size beside a collapsed panel", async () => {
-    function mockElementBounds(groupSize: number) {
-      setElementBoundsFunction((element: HTMLElement) => {
-        switch (element.id) {
-          case "group": {
-            return new DOMRect(0, 0, groupSize, 50);
-          }
-          case "main": {
-            return new DOMRect(0, 0, groupSize, 50);
-          }
-          case "sidebar": {
-            return new DOMRect(groupSize, 0, 0, 50);
-          }
-        }
-      });
-    }
-
-    mockElementBounds(1000);
+    mockMainAndSidebarBounds(1000);
 
     const groupRef = createRef<GroupImperativeHandle | null>();
 
@@ -763,7 +763,7 @@ describe("Group", () => {
     expect(groupRef.current?.getLayout()).toEqual({ main: 100, sidebar: 0 });
 
     await act(() => {
-      mockElementBounds(1100);
+      mockMainAndSidebarBounds(1100);
     });
 
     // The main panel can only be 1000px wide, which leaves 100px;
@@ -771,6 +771,36 @@ describe("Group", () => {
     expect(groupRef.current?.getLayout()).toEqual({
       main: 81.818,
       sidebar: 18.182
+    });
+  });
+
+  test("should keep the layout at 100% when the space a max size panel can't use is less than halfway to a collapsed panel's min size", async () => {
+    mockMainAndSidebarBounds(1000);
+
+    const groupRef = createRef<GroupImperativeHandle | null>();
+
+    render(
+      <Group
+        defaultLayout={{ main: 100, sidebar: 0 }}
+        groupRef={groupRef}
+        id="group"
+      >
+        <Panel id="main" maxSize="1000px" />
+        <Panel collapsible id="sidebar" minSize="300px" />
+      </Group>
+    );
+
+    expect(groupRef.current?.getLayout()).toEqual({ main: 100, sidebar: 0 });
+
+    await act(() => {
+      mockMainAndSidebarBounds(1100);
+    });
+
+    // The main panel can only be 1000px wide, which leaves 100px;
+    // the sidebar is the only panel that can take it, so it expands to its min size (300px)
+    expect(groupRef.current?.getLayout()).toEqual({
+      main: 72.727,
+      sidebar: 27.273
     });
   });
 
