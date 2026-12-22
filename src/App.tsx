@@ -111,7 +111,11 @@ const nav: NavConfig<Path | DefaultPath> = [
               { path: "/examples/animation", title: "Animation" }
             ]
           },
-          { path: "/examples/accordion", title: "Accordion" }
+          { path: "/examples/accordion", title: "Accordion" },
+          {
+            path: "/examples/development-warnings",
+            title: "Development warnings"
+          }
         ]
       },
       {
@@ -168,7 +172,11 @@ const nav: NavConfig<Path | DefaultPath> = [
             path: "/examples/grid-persistent-layout",
             title: "Persistent layouts"
           },
-          { path: "/examples/grid-animation", title: "Animation" }
+          { path: "/examples/grid-animation", title: "Animation" },
+          {
+            path: "/examples/grid-development-warnings",
+            title: "Development warnings"
+          }
         ]
       },
       {
@@ -281,6 +289,10 @@ const nav: NavConfig<Path | DefaultPath> = [
           {
             path: "/examples/workspace/server-rendering",
             title: "Server rendering"
+          },
+          {
+            path: "/examples/workspace/development-warnings",
+            title: "Development warnings"
           }
         ]
       },

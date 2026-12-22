@@ -153,6 +153,20 @@ without making tracks lag behind the pointer during a drag, or change size when 
 }
 ```
 
+In development builds, a Grid whose tracks can't fill it at its current size without breaking their size constraints
+also includes a `data-layout-warning` attribute: `"underfilled"` if their max sizes can't fill it (tracks are stretched past them),
+or `"overfilled"` if their min sizes don't fit (tracks are shrunk below them);
+or both, separated by a space, if its columns and rows differ.
+This can be used to make misconfigured layouts easy to spot, since a Grid's tracks always fill it:
+
+```css
+[data-layout-warning] {
+  outline: 1px dashed red;
+}
+```
+
+ℹ️ A warning is also logged to the console.
+
 #### Required props
 
 <table>
@@ -432,6 +446,19 @@ without making panels lag behind the pointer during a drag, or grow from nothing
   transition: flex-grow 200ms ease-out;
 }
 ```
+
+In development builds, a Group whose panels can't fill it at its current size without breaking their size constraints
+also includes a `data-layout-warning` attribute: `"underfilled"` if their max sizes can't fill it (part of it is left empty),
+or `"overfilled"` if their min sizes don't fit (panels are shrunk below them).
+This can be used to make misconfigured layouts easy to spot:
+
+```css
+[data-layout-warning] {
+  outline: 1px dashed red;
+}
+```
+
+ℹ️ A warning is also logged to the console.
 
 #### Required props
 
@@ -1095,6 +1122,11 @@ Workspace elements always include the following attributes:
 ```
 
 ℹ️ [Test id](https://testing-library.com/docs/queries/bytestid/) can be used to narrow selection when unit testing.
+
+In development builds, a split whose tabsets' min sizes don't fit in it at its current size (e.g. because the Workspace is too small)
+has a `data-layout-warning="overfilled"` attribute (on its `data-split` element), and a warning is logged to the console.
+This can be used to make misconfigured layouts easy to spot (see `Group`).
+A tabset's max size never leaves part of a split empty; it's ignored instead (with a warning) when nothing else can take up the rest of the space.
 
 #### Required props
 

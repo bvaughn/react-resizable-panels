@@ -463,7 +463,8 @@ function GridComponent({
         separators,
         get snapBehavior() {
           return stableProps.snapBehavior;
-        }
+        },
+        warningPrefix: `Grid "${id}" (${getAxisLayoutKey(axis)})`
       };
     };
 
@@ -805,6 +806,20 @@ function GridComponent({
  *   transition: grid-template-columns 200ms ease-out, grid-template-rows 200ms ease-out;
  * }
  * ```
+ *
+ * In development builds, a Grid whose tracks can't fill it at its current size without breaking their size constraints
+ * also includes a `data-layout-warning` attribute: `"underfilled"` if their max sizes can't fill it (tracks are stretched past them),
+ * or `"overfilled"` if their min sizes don't fit (tracks are shrunk below them);
+ * or both, separated by a space, if its columns and rows differ.
+ * This can be used to make misconfigured layouts easy to spot, since a Grid's tracks always fill it:
+ *
+ * ```css
+ * [data-layout-warning] {
+ *   outline: 1px dashed red;
+ * }
+ * ```
+ *
+ * ℹ️ A warning is also logged to the console.
  */
 export const Grid = /* @__PURE__ */ Object.assign(GridComponent, {
   displayName: "Grid"

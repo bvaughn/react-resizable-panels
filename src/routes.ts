@@ -4,6 +4,12 @@ export type Route = LazyExoticComponent<ComponentType<unknown>>;
 
 export const routes = {
   "/examples/accordion": lazy(() => import("./routes/AccordionRoute")),
+  "/examples/development-warnings": lazy(
+    () => import("./routes/GroupDevelopmentWarningsRoute")
+  ),
+  "/examples/grid-development-warnings": lazy(
+    () => import("./routes/GridDevelopmentWarningsRoute")
+  ),
   "/examples/animation": lazy(() => import("./routes/AnimationRoute")),
   "/examples/collapsible-grid-cells": lazy(
     () => import("./routes/CollapsibleGridCellsRoute")
@@ -98,6 +104,9 @@ export const routes = {
   ),
   "/examples/workspace/saving-layouts": lazy(
     () => import("./routes/WorkspacePersistenceRoute")
+  ),
+  "/examples/workspace/development-warnings": lazy(
+    () => import("./routes/WorkspaceDevelopmentWarningsRoute")
   ),
   "/examples/workspace/server-rendering": lazy(
     () => import("./routes/WorkspaceServerRenderingRoute")

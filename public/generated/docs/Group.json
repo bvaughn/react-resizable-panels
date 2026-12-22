@@ -20,6 +20,17 @@
     {
       "code": true,
       "content": "<div><span class=\"tok-punctuation\">[</span><span class=\"tok-propertyName\">data-group</span><span class=\"tok-punctuation\">]</span><span class=\"tok-punctuation\">:</span><span class=\"tok-className\">not</span><span class=\"tok-punctuation\">(</span><span class=\"tok-punctuation\">[</span><span class=\"tok-propertyName\">data-resizing</span><span class=\"tok-punctuation\">]</span><span class=\"tok-punctuation\">)</span><span class=\"\"> </span><span class=\"tok-operator\">&#62;</span><span class=\"\"> </span><span class=\"tok-punctuation\">[</span><span class=\"tok-propertyName\">data-panel</span><span class=\"tok-punctuation\">]</span><span class=\"\"> </span><span class=\"tok-punctuation\">{</span><span class=\"\"></span></div>\n<div><span class=\"\">  </span><span class=\"tok-propertyName\">transition</span><span class=\"tok-punctuation\">:</span><span class=\"\"> </span><span class=\"tok-atom\">flex-grow</span><span class=\"\"> </span><span class=\"tok-number\">200</span><span class=\"tok-keyword\">ms</span><span class=\"\"> </span><span class=\"tok-atom\">ease-out</span><span class=\"tok-punctuation\">;</span><span class=\"\"></span></div>\n<div><span class=\"\"></span><span class=\"tok-punctuation\">}</span></div>"
+    },
+    {
+      "content": "<p>In development builds, a Group whose panels can't fill it at its current size without breaking their size constraints\nalso includes a <code>data-layout-warning</code> attribute: <code>&quot;underfilled&quot;</code> if their max sizes can't fill it (part of it is left empty),\nor <code>&quot;overfilled&quot;</code> if their min sizes don't fit (panels are shrunk below them).\nThis can be used to make misconfigured layouts easy to spot:</p>\n"
+    },
+    {
+      "code": true,
+      "content": "<div><span class=\"tok-punctuation\">[</span><span class=\"tok-propertyName\">data-layout-warning</span><span class=\"tok-punctuation\">]</span><span class=\"\"> </span><span class=\"tok-punctuation\">{</span><span class=\"\"></span></div>\n<div><span class=\"\">  </span><span class=\"tok-propertyName\">outline</span><span class=\"tok-punctuation\">:</span><span class=\"\"> </span><span class=\"tok-number\">1</span><span class=\"tok-keyword\">px</span><span class=\"\"> </span><span class=\"tok-atom\">dashed</span><span class=\"\"> </span><span class=\"tok-atom\">red</span><span class=\"tok-punctuation\">;</span><span class=\"\"></span></div>\n<div><span class=\"\"></span><span class=\"tok-punctuation\">}</span></div>"
+    },
+    {
+      "content": "<p>A warning is also logged to the console.</p>\n",
+      "intent": "primary"
     }
   ],
   "filePath": "lib/flex/components/Group.tsx",

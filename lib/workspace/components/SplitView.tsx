@@ -11,6 +11,7 @@ import type { Layout } from "../../global/types";
 import { layoutNumbersEqual } from "../../global/utils/layoutNumbersEqual";
 import { useIsomorphicLayoutEffect } from "../../shared/hooks/useIsomorphicLayoutEffect";
 import { useStableCallback } from "../../shared/hooks/useStableCallback";
+import { GroupWarningPrefixContext } from "../../shared/contexts/GroupWarningPrefixContext";
 import { isHTMLElement } from "../../shared/utils/isHTMLElement";
 import { useWorkspaceContext } from "../hooks/useWorkspaceContext";
 import { canCollapseTabset } from "../models/canCollapseTabset";
@@ -441,128 +442,135 @@ function SplitViewComponent({ split }: { split: SplitNode }) {
   ]);
 
   return (
-    <Group
-      className={className}
-      data-split=""
-      data-split-id={split.id}
-      disabled={disabled}
-      elementRef={setGroupElementRefs}
-      groupRef={groupRef}
-      id={groupId}
-      onLayoutChanged={(layout, { isUserInteraction, requestedLayout }) => {
-        if (isUserInteraction) {
-          // The Group's layout is keyed by Panel id; the model's is keyed by node id
-          const panelLayout = requestedLayout ?? layout;
-          const nodeLayout: Layout = {};
-          for (const { id } of split.children) {
-            const size = panelLayout[getPanelId(id)];
-            if (size !== undefined) {
-              nodeLayout[id] = size;
-            }
-          }
-
-          // Resizing can collapse or expand collapsible tabsets (like collapsible Panels);
-          // tabsets that were collapsed to fit before the resize (and still are) weren't collapsed by it,
-          // so they keep their sizes and stay expanded in the model (and are shown expanded again once they fit)
-          const collapsedIds = getCollapsedIds(layout);
-          const collapsedToFitIds = new Set<string>();
-          for (const id of collapsedIds) {
-            if (collapseToFit[id] === true) {
-              collapsedIds.delete(id);
-              collapsedToFitIds.add(id);
-            }
-          }
-
-          const reason = getResizeReason(split.children, collapsedIds);
-          let isUpdated = false;
-          const isChanged = updateModel(reason, true, (prev) => {
-            const next = setSplitLayout(
-              prev,
-              split.id,
-              nodeLayout,
-              collapsedIds,
-              collapsedToFitIds
-            );
-            isUpdated = next !== prev;
-
-            return next;
-          });
-          if (isUpdated && !isChanged) {
-            // The resize was blocked (see the onBeforeModelChange prop), so the model's layout is shown again
-            appliedKeyRef.current = null;
-            requestLayoutCheck((count) => count + 1);
-          }
-        } else {
-          const appliedKey = getAppliedKey();
-          if (appliedKey !== null && appliedKeyRef.current === appliedKey) {
-            updateCollapseToFit(layout);
-          } else {
-            requestLayoutCheck((count) => count + 1);
-          }
-        }
-      }}
-      orientation={split.orientation}
-      resizePreviewMode={resizePreviewMode}
-      snapBehavior={snapBehavior}
-      style={style}
+    <GroupWarningPrefixContext.Provider
+      value={`Workspace "${workspaceId}" split "${split.id}"`}
     >
-      {split.children.map((child, index) => {
-        const minimumSize = minimumSizes.get(child.id);
-        const minSize =
-          split.orientation === "horizontal"
-            ? minimumSize?.width
-            : minimumSize?.height;
-        // Infinity if there's no maximum (or it can't be applied); minimums take precedence (like CSS)
-        const maximumSize = maximumSizes.get(child.id);
-        const maxSize =
-          split.orientation === "horizontal"
-            ? maximumSize?.width
-            : maximumSize?.height;
-        // Model sizes are percentages when they're numbers (like TabsetNode.size)
-        const snapSizes =
-          child.type === "tabset"
-            ? (split.orientation === "horizontal"
-                ? child.snapWidths
-                : child.snapHeights
-              )?.map((size) => (typeof size === "number" ? `${size}%` : size))
-            : undefined;
+      <Group
+        className={className}
+        data-split=""
+        data-split-id={split.id}
+        disabled={disabled}
+        elementRef={setGroupElementRefs}
+        groupRef={groupRef}
+        id={groupId}
+        onLayoutChanged={(layout, { isUserInteraction, requestedLayout }) => {
+          if (isUserInteraction) {
+            // The Group's layout is keyed by Panel id; the model's is keyed by node id
+            const panelLayout = requestedLayout ?? layout;
+            const nodeLayout: Layout = {};
+            for (const { id } of split.children) {
+              const size = panelLayout[getPanelId(id)];
+              if (size !== undefined) {
+                nodeLayout[id] = size;
+              }
+            }
 
-        return (
-          <Fragment key={child.id}>
-            {index > 0 &&
-              (renderSeparator ? (
-                renderSeparator(split.orientation)
-              ) : (
-                <Separator />
-              ))}
-            <Panel
-              collapsedSize={
-                child.type === "tabset" && child.collapsible
-                  ? `${collapsedSizes[child.id] ?? 0}px`
-                  : undefined
+            // Resizing can collapse or expand collapsible tabsets (like collapsible Panels);
+            // tabsets that were collapsed to fit before the resize (and still are) weren't collapsed by it,
+            // so they keep their sizes and stay expanded in the model (and are shown expanded again once they fit)
+            const collapsedIds = getCollapsedIds(layout);
+            const collapsedToFitIds = new Set<string>();
+            for (const id of collapsedIds) {
+              if (collapseToFit[id] === true) {
+                collapsedIds.delete(id);
+                collapsedToFitIds.add(id);
               }
-              collapsible={
-                child.type === "tabset" &&
-                (!!child.collapsed || canCollapseTabset(split, child))
-              }
-              defaultSize={
-                typeof child.size === "number" ? `${child.size}%` : child.size
-              }
-              id={getPanelId(child.id)}
-              maxSize={
-                maxSize !== undefined && Number.isFinite(maxSize)
-                  ? `${Math.max(maxSize, minSize ?? 0)}px`
-                  : undefined
-              }
-              minSize={minSize ? minSize : undefined}
-              snapSizes={snapSizes}
-            >
-              <NodeView node={child} />
-            </Panel>
-          </Fragment>
-        );
-      })}
-    </Group>
+            }
+
+            const reason = getResizeReason(split.children, collapsedIds);
+            let isUpdated = false;
+            const isChanged = updateModel(reason, true, (prev) => {
+              const next = setSplitLayout(
+                prev,
+                split.id,
+                nodeLayout,
+                collapsedIds,
+                collapsedToFitIds
+              );
+              isUpdated = next !== prev;
+
+              return next;
+            });
+            if (isUpdated && !isChanged) {
+              // The resize was blocked (see the onBeforeModelChange prop), so the model's layout is shown again
+              appliedKeyRef.current = null;
+              requestLayoutCheck((count) => count + 1);
+            }
+          } else {
+            const appliedKey = getAppliedKey();
+            if (appliedKey !== null && appliedKeyRef.current === appliedKey) {
+              updateCollapseToFit(layout);
+            } else {
+              requestLayoutCheck((count) => count + 1);
+            }
+          }
+        }}
+        orientation={split.orientation}
+        resizePreviewMode={resizePreviewMode}
+        snapBehavior={snapBehavior}
+        style={style}
+      >
+        {split.children.map((child, index) => {
+          const minimumSize = minimumSizes.get(child.id);
+          const minSize =
+            split.orientation === "horizontal"
+              ? minimumSize?.width
+              : minimumSize?.height;
+          // Infinity if there's no maximum (or it can't be applied); minimums take precedence (like CSS)
+          const maximumSize = maximumSizes.get(child.id);
+          const maxSize =
+            split.orientation === "horizontal"
+              ? maximumSize?.width
+              : maximumSize?.height;
+          // Model sizes are percentages when they're numbers (like TabsetNode.size)
+          const snapSizes =
+            child.type === "tabset"
+              ? (split.orientation === "horizontal"
+                  ? child.snapWidths
+                  : child.snapHeights
+                )?.map((size) => (typeof size === "number" ? `${size}%` : size))
+              : undefined;
+
+          return (
+            <Fragment key={child.id}>
+              {index > 0 &&
+                (renderSeparator ? (
+                  renderSeparator(split.orientation)
+                ) : (
+                  <Separator />
+                ))}
+              <Panel
+                collapsedSize={
+                  child.type === "tabset" && child.collapsible
+                    ? `${collapsedSizes[child.id] ?? 0}px`
+                    : undefined
+                }
+                collapsible={
+                  child.type === "tabset" &&
+                  (!!child.collapsed || canCollapseTabset(split, child))
+                }
+                defaultSize={
+                  typeof child.size === "number" ? `${child.size}%` : child.size
+                }
+                id={getPanelId(child.id)}
+                maxSize={
+                  maxSize !== undefined && Number.isFinite(maxSize)
+                    ? `${Math.max(maxSize, minSize ?? 0)}px`
+                    : undefined
+                }
+                minSize={minSize ? minSize : undefined}
+                snapSizes={snapSizes}
+              >
+                {/* Groups rendered within the split (e.g. by renderTab) describe themselves in warnings */}
+                <GroupWarningPrefixContext.Provider value={undefined}>
+                  <NodeView node={child} />
+                </GroupWarningPrefixContext.Provider>
+              </Panel>
+            </Fragment>
+          );
+        })}
+      </Group>
+    </GroupWarningPrefixContext.Provider>
   );
 }
 

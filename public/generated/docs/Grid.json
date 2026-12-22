@@ -26,6 +26,17 @@
     {
       "code": true,
       "content": "<div><span class=\"tok-punctuation\">[</span><span class=\"tok-propertyName\">data-grid</span><span class=\"tok-punctuation\">]</span><span class=\"tok-punctuation\">:</span><span class=\"tok-className\">not</span><span class=\"tok-punctuation\">(</span><span class=\"tok-punctuation\">[</span><span class=\"tok-propertyName\">data-resizing</span><span class=\"tok-punctuation\">]</span><span class=\"tok-punctuation\">)</span><span class=\"\"> </span><span class=\"tok-punctuation\">{</span><span class=\"\"></span></div>\n<div><span class=\"\">  </span><span class=\"tok-propertyName\">transition</span><span class=\"tok-punctuation\">:</span><span class=\"\"> </span><span class=\"tok-atom\">grid-template-columns</span><span class=\"\"> </span><span class=\"tok-number\">200</span><span class=\"tok-keyword\">ms</span><span class=\"\"> </span><span class=\"tok-atom\">ease-out</span><span class=\"tok-punctuation\">,</span><span class=\"\"> </span><span class=\"tok-atom\">grid-template-rows</span><span class=\"\"> </span><span class=\"tok-number\">200</span><span class=\"tok-keyword\">ms</span><span class=\"\"> </span><span class=\"tok-atom\">ease-out</span><span class=\"tok-punctuation\">;</span><span class=\"\"></span></div>\n<div><span class=\"\"></span><span class=\"tok-punctuation\">}</span></div>"
+    },
+    {
+      "content": "<p>In development builds, a Grid whose tracks can't fill it at its current size without breaking their size constraints\nalso includes a <code>data-layout-warning</code> attribute: <code>&quot;underfilled&quot;</code> if their max sizes can't fill it (tracks are stretched past them),\nor <code>&quot;overfilled&quot;</code> if their min sizes don't fit (tracks are shrunk below them);\nor both, separated by a space, if its columns and rows differ.\nThis can be used to make misconfigured layouts easy to spot, since a Grid's tracks always fill it:</p>\n"
+    },
+    {
+      "code": true,
+      "content": "<div><span class=\"tok-punctuation\">[</span><span class=\"tok-propertyName\">data-layout-warning</span><span class=\"tok-punctuation\">]</span><span class=\"\"> </span><span class=\"tok-punctuation\">{</span><span class=\"\"></span></div>\n<div><span class=\"\">  </span><span class=\"tok-propertyName\">outline</span><span class=\"tok-punctuation\">:</span><span class=\"\"> </span><span class=\"tok-number\">1</span><span class=\"tok-keyword\">px</span><span class=\"\"> </span><span class=\"tok-atom\">dashed</span><span class=\"\"> </span><span class=\"tok-atom\">red</span><span class=\"tok-punctuation\">;</span><span class=\"\"></span></div>\n<div><span class=\"\"></span><span class=\"tok-punctuation\">}</span></div>"
+    },
+    {
+      "content": "<p>A warning is also logged to the console.</p>\n",
+      "intent": "primary"
     }
   ],
   "filePath": "lib/grid/components/Grid.tsx",
