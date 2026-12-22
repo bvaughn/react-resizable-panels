@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 4.28.0
 
-- Warn in development when a `Group`'s (or `Grid`'s) panels (or tracks) can't fill it at its current size without breaking their `minSize`/`maxSize` constraints; each layout only warns once. The `Group` (or `Grid`) element also gets a `data-layout-warning` attribute (`"underfilled"` or `"overfilled"`) while this is the case, so it can be highlighted with CSS (as do a `Workspace`'s splits, when its tabsets' min sizes don't fit).
+- Warn in development when a `Group`'s (or `Grid`'s) panels (or tracks) can't fill it at its current size without breaking their `minSize`/`maxSize` constraints; each layout only warns once. The `Group` (or `Grid`) element also gets a `data-layout-warning` attribute (`"underfilled"` or `"overfilled"`) while this is the case, so it can be highlighted with CSS (as do a `Workspace`'s splits, when its tabsets' min sizes don't fit). - [#874](https://github.com/bvaughn/react-resizable-panels/pull/874)
 
 ## 4.27.7
 
