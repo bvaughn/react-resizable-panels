@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Warn in development when a `Group`'s (or `Grid`'s) panels (or tracks) can't fill it at its current size without breaking their `minSize`/`maxSize` constraints; each layout only warns once. The `Group` (or `Grid`) element also gets a `data-layout-warning` attribute (`"underfilled"` or `"overfilled"`) while this is the case, so it can be highlighted with CSS (as do a `Workspace`'s splits, when its tabsets' min sizes don't fit).
+
 ## 4.27.7
 
 - Fix a `Grid` crashing on mount when the layout saved by `useDefaultGridLayout` has a malformed `columns` or `rows` value (e.g. `null`, an array, or non-numeric sizes); invalid axes are now ignored and valid ones are still restored. - [#872](https://github.com/bvaughn/react-resizable-panels/pull/872)

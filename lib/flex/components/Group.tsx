@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -29,6 +30,7 @@ import { useId } from "../../shared/hooks/useId";
 import { useIsAxisResizing } from "../../shared/hooks/useIsAxisResizing";
 import { useIsLayoutPending } from "../../shared/hooks/useIsLayoutPending";
 import { useIsomorphicLayoutEffect } from "../../shared/hooks/useIsomorphicLayoutEffect";
+import { GroupWarningPrefixContext } from "../../shared/contexts/GroupWarningPrefixContext";
 import { ResizeAxesContext } from "../../shared/contexts/ResizeAxesContext";
 import { useMergedRefs } from "../../shared/hooks/useMergedRefs";
 import { useMemoizedLayoutCallbacks } from "../../shared/hooks/useMemoizedLayoutCallbacks";
@@ -83,6 +85,8 @@ function GroupComponent({
     });
 
   const id = useId(idProp);
+  const warningPrefix =
+    useContext(GroupWarningPrefixContext) ?? `Group "${id}"`;
 
   const [overlay, setOverlay] = useState<SeparatorOverlayProps>();
 
@@ -321,7 +325,8 @@ function GroupComponent({
       separators: inMemoryValues.separators,
       get snapBehavior() {
         return stableProps.snapBehavior;
-      }
+      },
+      warningPrefix
     };
 
     registeredGroupRef.current = group;
@@ -472,7 +477,8 @@ function GroupComponent({
     orientation,
     panelOrSeparatorChangeSigil,
     resizePreviewMode,
-    stableProps
+    stableProps,
+    warningPrefix
   ]);
 
   // Keyed Panels/Separators can be moved (e.g. reordered) without re-registering;
@@ -565,6 +571,19 @@ function GroupComponent({
  *   transition: flex-grow 200ms ease-out;
  * }
  * ```
+ *
+ * In development builds, a Group whose panels can't fill it at its current size without breaking their size constraints
+ * also includes a `data-layout-warning` attribute: `"underfilled"` if their max sizes can't fill it (part of it is left empty),
+ * or `"overfilled"` if their min sizes don't fit (panels are shrunk below them).
+ * This can be used to make misconfigured layouts easy to spot:
+ *
+ * ```css
+ * [data-layout-warning] {
+ *   outline: 1px dashed red;
+ * }
+ * ```
+ *
+ * ℹ️ A warning is also logged to the console.
  */
 export const Group = /* @__PURE__ */ Object.assign(GroupComponent, {
   displayName: "Group"

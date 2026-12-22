@@ -1686,6 +1686,11 @@ function WorkspaceComponent<TabData = unknown, TabsetData = unknown>({
  * ```
  *
  * ℹ️ [Test id](https://testing-library.com/docs/queries/bytestid/) can be used to narrow selection when unit testing.
+ *
+ * In development builds, a split whose tabsets' min sizes don't fit in it at its current size (e.g. because the Workspace is too small)
+ * has a `data-layout-warning="overfilled"` attribute (on its `data-split` element), and a warning is logged to the console.
+ * This can be used to make misconfigured layouts easy to spot (see `Group`).
+ * A tabset's max size never leaves part of a split empty; it's ignored instead (with a warning) when nothing else can take up the rest of the space.
  */
 export const Workspace = /* @__PURE__ */ Object.assign(WorkspaceComponent, {
   displayName: "Workspace"

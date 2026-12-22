@@ -66,6 +66,7 @@ export function mockGroup(
       fine: 10
     },
     snapBehavior: "on-drag" as const,
+    warningPrefix: `Group "${groupId}"`,
     ...config,
 
     get items() {

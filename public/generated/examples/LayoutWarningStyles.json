@@ -1,0 +1,3 @@
+{
+  "html": "<div><span class=\"tok-punctuation\">[</span><span class=\"tok-propertyName\">data-layout-warning</span><span class=\"tok-punctuation\">]</span><span class=\"\"> </span><span class=\"tok-punctuation\">{</span><span class=\"\"></span></div>\n<div><span class=\"\">  </span><span class=\"tok-propertyName\">outline</span><span class=\"tok-punctuation\">:</span><span class=\"\"> </span><span class=\"tok-number\">1</span><span class=\"tok-keyword\">px</span><span class=\"\"> </span><span class=\"tok-atom\">dashed</span><span class=\"\"> </span><span class=\"tok-atom\">red</span><span class=\"tok-punctuation\">;</span><span class=\"\"></span></div>\n<div><span class=\"\"></span><span class=\"tok-punctuation\">}</span></div>"
+}

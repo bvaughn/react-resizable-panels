@@ -18,6 +18,7 @@ import {
 } from "../../global/mutable-state/axes";
 import { moveSeparator } from "../../global/test/moveSeparator";
 import { assert } from "../../shared/utils/assert";
+import { resetWarnOnceForTest } from "../../shared/utils/warnOnce";
 import {
   setDefaultElementBounds,
   setElementBounds,
@@ -726,26 +727,26 @@ describe("Group", () => {
     });
   });
 
+  function mockMainAndSidebarBounds(groupSize: number) {
+    setElementBoundsFunction((element: HTMLElement) => {
+      switch (element.id) {
+        case "group": {
+          return new DOMRect(0, 0, groupSize, 50);
+        }
+        case "main": {
+          return new DOMRect(0, 0, groupSize, 50);
+        }
+        case "sidebar": {
+          return new DOMRect(groupSize, 0, 0, 50);
+        }
+      }
+    });
+  }
+
   // A collapsed panel can't be smaller than its min size unless it stays collapsed,
   // so the space that a max-size panel can't use must not push the layout past 100%
   test("should keep the layout at 100% when the group grows past a max size beside a collapsed panel", async () => {
-    function mockElementBounds(groupSize: number) {
-      setElementBoundsFunction((element: HTMLElement) => {
-        switch (element.id) {
-          case "group": {
-            return new DOMRect(0, 0, groupSize, 50);
-          }
-          case "main": {
-            return new DOMRect(0, 0, groupSize, 50);
-          }
-          case "sidebar": {
-            return new DOMRect(groupSize, 0, 0, 50);
-          }
-        }
-      });
-    }
-
-    mockElementBounds(1000);
+    mockMainAndSidebarBounds(1000);
 
     const groupRef = createRef<GroupImperativeHandle | null>();
 
@@ -763,7 +764,7 @@ describe("Group", () => {
     expect(groupRef.current?.getLayout()).toEqual({ main: 100, sidebar: 0 });
 
     await act(() => {
-      mockElementBounds(1100);
+      mockMainAndSidebarBounds(1100);
     });
 
     // The main panel can only be 1000px wide, which leaves 100px;
@@ -772,6 +773,102 @@ describe("Group", () => {
       main: 81.818,
       sidebar: 18.182
     });
+  });
+
+  test("should warn once and mark the group when max sizes leave part of it empty", async () => {
+    resetWarnOnceForTest();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    mockMainAndSidebarBounds(1000);
+
+    const groupRef = createRef<GroupImperativeHandle | null>();
+
+    const { container } = render(
+      <Group
+        defaultLayout={{ main: 100, sidebar: 0 }}
+        groupRef={groupRef}
+        id="group"
+      >
+        <Panel id="main" maxSize="1000px" />
+        <Panel collapsible id="sidebar" minSize="300px" />
+      </Group>
+    );
+    const group = container.querySelector("[data-group]");
+
+    expect(warn).not.toHaveBeenCalled();
+    expect(group).not.toHaveAttribute("data-layout-warning");
+
+    await act(() => {
+      mockMainAndSidebarBounds(1100);
+    });
+
+    // The 100px the main panel can't use isn't enough to expand the sidebar
+    expect(groupRef.current?.getLayout()).toEqual({ main: 90.909, sidebar: 0 });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(`Group "group" can't fill its container`)
+    );
+    expect(group).toHaveAttribute("data-layout-warning", "underfilled");
+
+    await act(() => {
+      mockMainAndSidebarBounds(1120);
+    });
+
+    expect(warn).toHaveBeenCalledTimes(1);
+
+    await act(() => {
+      mockMainAndSidebarBounds(1000);
+    });
+
+    expect(group).not.toHaveAttribute("data-layout-warning");
+
+    warn.mockRestore();
+  });
+
+  test("should clear the warning when the group is re-registered with a valid layout", () => {
+    resetWarnOnceForTest();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    setElementBoundsFunction(() => new DOMRect(0, 0, 1000, 50));
+
+    const { container, rerender } = render(
+      <Group id="group">
+        <Panel id="left" maxSize="30%" />
+        <Panel id="right" maxSize="30%" />
+      </Group>
+    );
+    const group = container.querySelector("[data-group]");
+
+    expect(group).toHaveAttribute("data-layout-warning", "underfilled");
+    expect(warn).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <Group id="group">
+        <Panel id="left" maxSize="30%" />
+        <Panel id="right" />
+      </Group>
+    );
+    expect(group).not.toHaveAttribute("data-layout-warning");
+
+    rerender(
+      <Group id="group">
+        <Panel id="left" maxSize="30%" />
+        <Panel id="middle" maxSize="30%" />
+        <Panel id="right" maxSize="30%" />
+      </Group>
+    );
+    expect(group).toHaveAttribute("data-layout-warning", "underfilled");
+
+    rerender(
+      <Group id="group">
+        <Panel id="left" maxSize="30%" />
+        <Panel id="middle" maxSize="30%" />
+        <Panel id="right" />
+      </Group>
+    );
+    expect(group).not.toHaveAttribute("data-layout-warning");
+
+    warn.mockRestore();
   });
 
   describe("groupResizeBehavior", () => {

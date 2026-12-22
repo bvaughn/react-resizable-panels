@@ -6,6 +6,7 @@ import { createRef, type ReactElement } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { getMountedAxes } from "../../global/mutable-state/axes";
 import { setElementBoundsFunction } from "../../shared/utils/test/mockBoundingClientRect";
+import { resetWarnOnceForTest } from "../../shared/utils/warnOnce";
 import {
   disableResizeObserverForCurrentTest,
   enableResizeObserverForCurrentTest
@@ -221,6 +222,64 @@ function renderTwoByTwoGrid({
 }
 
 describe("Grid", () => {
+  test("should warn once and mark the grid when max sizes leave part of an axis empty", () => {
+    resetWarnOnceForTest();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const { container } = renderTwoByTwoGrid({
+      columns: [{ maxSize: "30%" }, { maxSize: "30%" }]
+    });
+
+    expect(container.querySelector("[data-grid]")).toHaveAttribute(
+      "data-layout-warning",
+      "underfilled"
+    );
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(`Grid "grid" (columns) can't fill its container`)
+    );
+
+    warn.mockRestore();
+  });
+
+  test("should list the warnings of both axes on the grid, and clear them once the layout is valid", () => {
+    resetWarnOnceForTest();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const renderGrid = (columns: GridTrackProps[], rows: GridTrackProps[]) => (
+      <Grid columns={columns} id="grid" rows={rows}>
+        <TestCell row={0} column={0} />
+        <TestCell row={0} column={1} />
+        <TestCell row={1} column={0} />
+        <TestCell row={1} column={1} />
+      </Grid>
+    );
+
+    setElementBoundsFunction(() => new DOMRect(0, 0, 100, 100));
+
+    const { container, rerender } = render(
+      renderGrid(
+        [{ maxSize: "30%" }, { maxSize: "30%" }],
+        [{ minSize: "60%" }, { minSize: "60%" }]
+      )
+    );
+    const grid = container.querySelector("[data-grid]");
+
+    expect(grid).toHaveAttribute(
+      "data-layout-warning",
+      "overfilled underfilled"
+    );
+    expect(warn).toHaveBeenCalledTimes(2);
+
+    rerender(renderGrid([{}, {}], [{ minSize: "60%" }, { minSize: "60%" }]));
+    expect(grid).toHaveAttribute("data-layout-warning", "overfilled");
+
+    rerender(renderGrid([{}, {}], [{}, {}]));
+    expect(grid).not.toHaveAttribute("data-layout-warning");
+
+    warn.mockRestore();
+  });
+
   test("renders cells using CSS grid placement", () => {
     const { getByTestId } = renderTwoByTwoGrid({ spanBottomRow: true });
 

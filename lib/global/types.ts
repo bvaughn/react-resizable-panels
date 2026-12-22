@@ -155,4 +155,5 @@ export type RegisteredResizeAxis = Readonly<{
   resizeTargetMinimumSize: ResizeTargetMinimumSize;
   separators: RegisteredSeparator[];
   snapBehavior: SnapBehavior;
+  warningPrefix: string;
 }>;

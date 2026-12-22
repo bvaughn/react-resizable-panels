@@ -42,7 +42,10 @@ import { useTabListFreeSpace } from "../hooks/useTabListFreeSpace";
 import { useTabListOverflow } from "../hooks/useTabListOverflow";
 import { getRegisteredAxis } from "../../global/mutable-state/axes";
 import { updateInteractionState } from "../../global/mutable-state/interactions";
-import { emitter } from "../../shared/utils/test/mockBoundingClientRect";
+import {
+  emitter,
+  setElementBoundsFunction
+} from "../../shared/utils/test/mockBoundingClientRect";
 import { Workspace } from "./Workspace";
 
 type TabData = { label: string };
@@ -320,6 +323,56 @@ describe("Workspace", () => {
 
       fireEvent.keyDown(getTab("content 1"), { key: "ArrowRight" });
       expect(getTab("content 2")).toHaveFocus();
+    });
+
+    test("warns about and marks splits whose min sizes don't fit", () => {
+      setElementBoundsFunction((element) => {
+        if (
+          element.hasAttribute("data-workspace") ||
+          element.hasAttribute("data-split")
+        ) {
+          return new DOMRect(0, 0, 400, 100);
+        } else if (element.hasAttribute("data-panel")) {
+          return new DOMRect(0, 0, 200, 100);
+        }
+      });
+
+      const model = createModel();
+      for (const child of (model.root as SplitNode).children) {
+        (child as TabsetNode<TabData>).minWidth = "300px";
+      }
+
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      try {
+        const { container } = renderWorkspace({
+          defaultModel: model,
+          renderTab: (tab, props) => (
+            <div {...props}>
+              {tab.id === "1" && (
+                <Group id="tab-group">
+                  <Panel />
+                </Group>
+              )}
+            </div>
+          )
+        });
+
+        const split = container.querySelector("[data-split]")!;
+        const workspaceId = split.closest("[data-workspace]")!.id;
+        expect(split).toHaveAttribute("data-layout-warning", "overfilled");
+        expect(warn).toHaveBeenCalledWith(
+          expect.stringContaining(
+            `Workspace "${workspaceId}" split "root" can't fit in its container without breaking its minimum size constraints; lower a minimum size or give the container a minimum size with CSS`
+          )
+        );
+
+        // Groups rendered within a split (e.g. by renderTab) aren't described as the split
+        expect(getRegisteredAxis("tab-group")?.warningPrefix).toBe(
+          'Group "tab-group"'
+        );
+      } finally {
+        warn.mockRestore();
+      }
     });
 
     test("warns when renderTab doesn't attach its props", () => {

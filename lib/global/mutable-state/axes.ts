@@ -5,6 +5,7 @@ import type {
   RegisteredResizeAxis,
   ResizeItemConstraints
 } from "../types";
+import { reportLayoutWarnings } from "../utils/reportLayoutWarnings";
 import type { SeparatorToItemsMap } from "./types";
 
 export type MountedAxisState = {
@@ -97,6 +98,10 @@ export function endAxisChangeBatch() {
 export function deleteMutableAxis(axis: RegisteredResizeAxis) {
   map = new Map(map);
   map.delete(axis);
+
+  if (process.env.NODE_ENV !== "production") {
+    reportLayoutWarnings(axis, map);
+  }
 }
 
 export function getRegisteredAxis(
@@ -165,6 +170,10 @@ export function updateMountedAxis(
 
   map = new Map(map);
   map.set(axis, next);
+
+  if (process.env.NODE_ENV !== "production") {
+    reportLayoutWarnings(axis, map);
+  }
 
   const event: AxisChangeEvent = {
     axis,

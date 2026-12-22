@@ -68,7 +68,8 @@ function createGroup({
     resizePreviewMode: "panel",
     resizeTargetMinimumSize: { coarse: 0, fine: 0 },
     separators,
-    snapBehavior: "on-drag"
+    snapBehavior: "on-drag",
+    warningPrefix: `Grid "grid" (${axis}s)`
   };
 }
 

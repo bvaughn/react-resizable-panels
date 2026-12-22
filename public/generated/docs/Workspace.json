@@ -20,6 +20,9 @@
     {
       "content": "<p><a href=\"https://testing-library.com/docs/queries/bytestid/\">Test id</a> can be used to narrow selection when unit testing.</p>\n",
       "intent": "primary"
+    },
+    {
+      "content": "<p>In development builds, a split whose tabsets' min sizes don't fit in it at its current size (e.g. because the Workspace is too small)\nhas a <code>data-layout-warning=&quot;overfilled&quot;</code> attribute (on its <code>data-split</code> element), and a warning is logged to the console.\nThis can be used to make misconfigured layouts easy to spot (see <code>Group</code>).\nA tabset's max size never leaves part of a split empty; it's ignored instead (with a warning) when nothing else can take up the rest of the space.</p>\n"
     }
   ],
   "filePath": "lib/workspace/components/Workspace.tsx",
