@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Fix a `Group`'s layout adding up to less than 100% (leaving part of the `Group` empty) when the space that other panels can't use because of their `maxSize` is less than halfway to a collapsed panel's `minSize`, e.g. after the `Group` is resized; the collapsed panel now expands to its `minSize`. - [#TODO](https://github.com/bvaughn/react-resizable-panels/pull/TODO)
+- Fix a `Group`'s layout adding up to less than 100% (leaving part of the `Group` empty) when the space that other panels can't use because of their `maxSize` is less than halfway to a collapsed panel's `minSize`, e.g. after the `Group` is resized; the collapsed panel now expands to its `minSize`. - [#873](https://github.com/bvaughn/react-resizable-panels/pull/873)
 
 ## 4.27.7
 
