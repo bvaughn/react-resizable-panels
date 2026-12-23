@@ -716,5 +716,45 @@ describe("getImperativeItemMethods", () => {
         expect(onLayoutChange).toHaveBeenLastCalledWith([15, 50, 35]);
       });
     });
+
+    describe("constrained resize (#875)", () => {
+      test("does not overwrite the requested layout when the resize has no effect", () => {
+        const group = mockGroup(new DOMRect(0, 0, 1000, 50), {
+          id: "group",
+          orientation: "horizontal"
+        });
+        group.addPanel(new DOMRect(0, 0, 500, 50), "left", {
+          defaultSize: "50%",
+          maxSize: "500px"
+        });
+        group.addPanel(new DOMRect(500, 0, 500, 50), "right");
+
+        unmountGroup = mountAxis(group);
+        removeChangeListener = subscribeToMountedAxis("group", ({ next }) => {
+          onLayoutChange(Object.values(next.layout));
+        });
+
+        // Grow the group without notifying its ResizeObserver.
+        // The left panel's 500px max size now clamps it to 25%.
+        disableResizeObserverForCurrentTest();
+        const [left, right] = group.items;
+        setElementBounds(left.element, new DOMRect(0, 0, 500, 50));
+        setElementBounds(right.element, new DOMRect(500, 0, 1500, 50));
+
+        // Requesting 50% is constrained to the same 25% layout, so it has no effect;
+        // the original 50/50 requested layout should still be restored once the group shrinks.
+        getImperativeItemMethods({
+          axisId: "group",
+          itemId: "group-left"
+        }).resize("50%");
+
+        enableResizeObserverForCurrentTest();
+        setElementBounds(left.element, new DOMRect(0, 0, 500, 50));
+        setElementBounds(right.element, new DOMRect(500, 0, 500, 50));
+        setElementBounds(group.element, new DOMRect(0, 0, 1000, 50));
+
+        expect(onLayoutChange).toHaveBeenLastCalledWith([50, 50]);
+      });
+    });
   });
 });
