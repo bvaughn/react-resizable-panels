@@ -319,7 +319,7 @@ export function getImperativeItemMethods({
       layout: unsafeLayout,
       itemConstraints: derivedItemConstraints
     });
-    if (changed || !layoutsEqual(prevLayout, nextLayout)) {
+    if (!layoutsEqual(prevLayout, nextLayout)) {
       updateMountedAxis(
         axis,
         {
@@ -330,6 +330,8 @@ export function getImperativeItemMethods({
         },
         { isUserInteraction }
       );
+    } else if (changed) {
+      updateMountedAxis(axis, state, { isUserInteraction });
     }
   };
 

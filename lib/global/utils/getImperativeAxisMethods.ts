@@ -66,13 +66,15 @@ export function getImperativeAxisMethods({
         return prevLayout;
       }
 
-      if (synced?.changed || !layoutsEqual(prevLayout, nextLayout)) {
+      if (!layoutsEqual(prevLayout, nextLayout)) {
         updateMountedAxis(axis, {
           ...state,
           layout: nextLayout,
           requestedAxisSize: axisSize,
           requestedLayout: nextLayout
         });
+      } else if (synced?.changed) {
+        updateMountedAxis(axis, state);
       }
 
       return nextLayout;
