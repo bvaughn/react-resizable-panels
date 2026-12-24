@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.28.1
+
+- Fix `Panel.resize()` or `Group.setLayout()` (or a `Grid` track's `resize()`) replacing the layout that is restored once constraints allow it, when called while constraints prevent the change; e.g. a `Panel` resized while its neighbor was held closed by `minSize`/`maxSize` ended up at the wrong size once that neighbor was opened. - [#876](https://github.com/bvaughn/react-resizable-panels/pull/876)
+
 ## 4.28.0
 
 - Warn in development when a `Group`'s (or `Grid`'s) panels (or tracks) can't fill it at its current size without breaking their `minSize`/`maxSize` constraints; each layout only warns once. The `Group` (or `Grid`) element also gets a `data-layout-warning` attribute (`"underfilled"` or `"overfilled"`) while this is the case, so it can be highlighted with CSS (as do a `Workspace`'s splits, when its tabsets' min sizes don't fit). - [#874](https://github.com/bvaughn/react-resizable-panels/pull/874)
