@@ -1,6 +1,6 @@
-import { assert } from "../../shared/utils/assert";
 import type { MountedAxisState } from "../mutable-state/axes";
-import type { RegisteredResizeAxis, RegisteredSeparator } from "../types";
+import type { SeparatorItems } from "../mutable-state/types";
+import type { RegisteredResizeAxis } from "../types";
 import { getSnapDeltas } from "./getSnapDeltas";
 
 /**
@@ -14,21 +14,14 @@ export function getKeyboardEdgeDelta({
   axis,
   axisState,
   direction,
-  separator
+  items
 }: {
   axis: RegisteredResizeAxis;
   axisState: MountedAxisState;
   direction: -1 | 1;
-  separator: RegisteredSeparator;
+  items: SeparatorItems;
 }): number | undefined {
   const defaultDelta = direction * 100;
-
-  if (axisState.defaultLayoutDeferred) {
-    return defaultDelta;
-  }
-
-  const items = axisState.separatorToItems.get(separator);
-  assert(items, "Matching panels not found");
 
   const snapDeltas = getSnapDeltas({
     initialLayout: axisState.layout,

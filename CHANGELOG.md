@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix a `Separator` throwing an uncaught error when an arrow key, <kbd>Home</kbd>, <kbd>End</kbd> or <kbd>Enter</kbd> was pressed while it didn't have a `Panel` on each side (e.g. it was the first or last child of its `Group`), or while its `Group` had no size when it mounted (e.g. it was hidden); the key is now ignored, as a drag is. - [#877](https://github.com/bvaughn/react-resizable-panels/issues/877)
+
 ## 4.28.1
 
 - Fix `Panel.resize()` or `Group.setLayout()` (or a `Grid` track's `resize()`) replacing the layout that is restored once constraints allow it, when called while constraints prevent the change; e.g. a `Panel` resized while its neighbor was held closed by `minSize`/`maxSize` ended up at the wrong size once that neighbor was opened. - [#876](https://github.com/bvaughn/react-resizable-panels/pull/876)

@@ -48,7 +48,9 @@ export type InteractionState =
   | InteractionHover
   | InteractionActive;
 
-export type SeparatorToItemsMap = Map<
-  RegisteredSeparator,
-  [primaryItem: RegisteredResizeItem, secondaryItem: RegisteredResizeItem]
->;
+export type SeparatorItems = [
+  primaryItem: RegisteredResizeItem,
+  secondaryItem: RegisteredResizeItem
+];
+
+export type SeparatorToItemsMap = Map<RegisteredSeparator, SeparatorItems>;

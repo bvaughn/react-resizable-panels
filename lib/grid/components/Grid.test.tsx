@@ -1481,6 +1481,47 @@ describe("Grid", () => {
       expect(gridRef.current!.getLayout().rows).toEqual({ "0": 0, "1": 100 });
     });
 
+    // https://github.com/bvaughn/react-resizable-panels/issues/877
+    test("ignores resize keys while the grid has no size, then resizes once it does", async () => {
+      const gridRef = createRef<GridImperativeHandle>();
+      const gridlineRef = createRef<HTMLDivElement>();
+      setElementBoundsFunction(() => new DOMRect(0, 0, 0, 0));
+
+      render(
+        <Grid
+          columns={[{ collapsible: true, minSize: 20 }, {}]}
+          gridRef={gridRef}
+          rows={1}
+        >
+          <TestCell row={0} column={0} />
+          <TestCell row={0} column={1} />
+          <Gridline type="column" column={1} elementRef={gridlineRef} />
+        </Grid>
+      );
+      act(() => gridlineRef.current!.focus());
+
+      await userEvent.keyboard("{ArrowRight}{Home}{End}{Enter}");
+      expect(gridRef.current!.getLayout().columns).toEqual({});
+
+      act(() => mockGridLayout({ gridRef, height: 100, width: 100 }));
+      expect(gridRef.current!.getLayout().columns).toEqual({
+        "0": 50,
+        "1": 50
+      });
+
+      await userEvent.keyboard("{ArrowRight}");
+      expect(gridRef.current!.getLayout().columns).toEqual({
+        "0": 55,
+        "1": 45
+      });
+
+      await userEvent.keyboard("{Enter}");
+      expect(gridRef.current!.getLayout().columns).toEqual({
+        "0": 0,
+        "1": 100
+      });
+    });
+
     test("resizes tracks by dragging gridlines", async () => {
       const { gridRef } = renderGridWithGridlines();
 
