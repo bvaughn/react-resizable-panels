@@ -2,8 +2,8 @@ import {
   updateMountedAxis,
   type MountedAxisState
 } from "../mutable-state/axes";
-import type { RegisteredResizeAxis, RegisteredSeparator } from "../types";
-import { assert } from "../../shared/utils/assert";
+import type { SeparatorItems } from "../mutable-state/types";
+import type { RegisteredResizeAxis } from "../types";
 import { adjustLayoutByDelta } from "./adjustLayoutByDelta";
 import { layoutsEqual } from "./layoutsEqual";
 import { validateAxisLayout } from "./validateAxisLayout";
@@ -12,20 +12,16 @@ export function adjustLayoutForSeparator({
   axis,
   axisState,
   delta,
-  separator
+  items
 }: {
   axis: RegisteredResizeAxis;
   axisState: MountedAxisState;
   delta: number;
-  separator: RegisteredSeparator;
+  items: SeparatorItems;
 }) {
-  const items = axisState.separatorToItems.get(separator);
-  assert(items, "Matching panels not found");
-
   const pivotIndices = items.map((item) => axis.items.indexOf(item));
 
-  // A deferred layout (e.g. an axis mounted in a hidden DOM subtree) has not been validated, so it should not be used
-  const prevLayout = axisState.defaultLayoutDeferred ? {} : axisState.layout;
+  const prevLayout = axisState.layout;
 
   const unsafeLayout = adjustLayoutByDelta({
     delta,

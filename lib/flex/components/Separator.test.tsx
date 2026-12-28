@@ -323,6 +323,88 @@ describe("Separator", () => {
     });
   });
 
+  // https://github.com/bvaughn/react-resizable-panels/issues/877
+  describe("keyboard resizing without a panel on each side", () => {
+    test.each(["first", "last"] as const)(
+      "ignores resize keys for a separator that is the %s child of its group",
+      async (position) => {
+        setElementBoundsFunction((element) => {
+          switch (element.id) {
+            case "a": {
+              return new DOMRect(0, 0, 50, 50);
+            }
+            case "b": {
+              return new DOMRect(50, 0, 50, 50);
+            }
+            case "separator": {
+              return new DOMRect(position === "first" ? 0 : 100, 0, 0, 50);
+            }
+            default: {
+              return new DOMRect(0, 0, 100, 50);
+            }
+          }
+        });
+
+        const groupRef = createRef<GroupImperativeHandle>();
+        render(
+          <Group groupRef={groupRef}>
+            {position === "first" && <Separator id="separator" />}
+            <Panel collapsible id="a" />
+            <Panel collapsible id="b" />
+            {position === "last" && <Separator id="separator" />}
+          </Group>
+        );
+        act(() => screen.getByRole("separator").focus());
+
+        await userEvent.keyboard("{ArrowLeft}{ArrowRight}{Home}{End}{Enter}");
+        expect(groupRef.current!.getLayout()).toEqual({ a: 50, b: 50 });
+      }
+    );
+
+    test("ignores resize keys while the group has no size, then resizes once it does", async () => {
+      setElementBoundsFunction(() => new DOMRect(0, 0, 0, 0));
+
+      const groupRef = createRef<GroupImperativeHandle>();
+      render(
+        <Group groupRef={groupRef} orientation="vertical">
+          <Panel collapsible id="top" />
+          <Separator id="separator" />
+          <Panel id="bottom" />
+        </Group>
+      );
+      act(() => screen.getByRole("separator").focus());
+
+      await userEvent.keyboard("{ArrowUp}{ArrowDown}{Home}{End}{Enter}");
+      expect(groupRef.current!.getLayout()).toEqual({});
+
+      act(() =>
+        setElementBoundsFunction((element) => {
+          switch (element.id) {
+            case "top": {
+              return new DOMRect(0, 0, 50, 50);
+            }
+            case "separator": {
+              return new DOMRect(0, 50, 50, 0);
+            }
+            case "bottom": {
+              return new DOMRect(0, 50, 50, 50);
+            }
+            default: {
+              return new DOMRect(0, 0, 50, 100);
+            }
+          }
+        })
+      );
+      expect(groupRef.current!.getLayout()).toEqual({ top: 50, bottom: 50 });
+
+      await userEvent.keyboard("{ArrowDown}");
+      expect(groupRef.current!.getLayout()).toEqual({ top: 55, bottom: 45 });
+
+      await userEvent.keyboard("{Enter}");
+      expect(groupRef.current!.getLayout()).toEqual({ top: 0, bottom: 100 });
+    });
+  });
+
   describe("disabled prop", () => {
     test("keyboard resizing follows changes to disabled state", async () => {
       setElementBoundsFunction(

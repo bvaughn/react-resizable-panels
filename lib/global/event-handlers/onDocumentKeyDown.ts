@@ -29,37 +29,45 @@ export function onDocumentKeyDown(event: KeyboardEvent) {
     return;
   }
 
-  const adjustLayout = (delta: number) =>
-    adjustLayoutForSeparator({
-      axis,
-      axisState: getMountedAxisState(axis.id, true),
-      delta,
-      separator
-    });
+  // Resizing is ignored (as it is for a drag) while the layout is deferred (e.g. the axis had no size when it mounted),
+  // or if the separator doesn't have an item on each side of it (e.g. it's the first or last child of its group)
+  const getResizeTarget = () => {
+    const axisState = getMountedAxisState(axis.id, true);
+    if (axisState.defaultLayoutDeferred) {
+      return;
+    }
+
+    const items = axisState.separatorToItems.get(separator);
+    if (!items) {
+      return;
+    }
+
+    return { axisState, items };
+  };
 
   // Arrow keys move the separator to the next snap size (if there is one)
   const step = (direction: -1 | 1) => {
-    const delta = getKeyboardStepDelta({
-      axis,
-      axisState: getMountedAxisState(axis.id, true),
-      direction,
-      separator
-    });
+    const target = getResizeTarget();
+    if (!target) {
+      return;
+    }
+
+    const delta = getKeyboardStepDelta({ axis, direction, ...target });
     if (delta !== undefined) {
-      adjustLayout(delta);
+      adjustLayoutForSeparator({ axis, delta, ...target });
     }
   };
 
   // Home/End move the separator to the furthest snap size (if there is one)
   const edge = (direction: -1 | 1) => {
-    const delta = getKeyboardEdgeDelta({
-      axis,
-      axisState: getMountedAxisState(axis.id, true),
-      direction,
-      separator
-    });
+    const target = getResizeTarget();
+    if (!target) {
+      return;
+    }
+
+    const delta = getKeyboardEdgeDelta({ axis, direction, ...target });
     if (delta !== undefined) {
-      adjustLayout(delta);
+      adjustLayoutForSeparator({ axis, delta, ...target });
     }
   };
 
@@ -111,11 +119,13 @@ export function onDocumentKeyDown(event: KeyboardEvent) {
       // If the primary pane is not collapsed, collapses the pane.
       // If the pane is collapsed, restores the splitter to its previous position.
 
-      const axisState = getMountedAxisState(axis.id, true);
-      const { derivedItemConstraints, layout, separatorToItems } = axisState;
+      const target = getResizeTarget();
+      if (!target) {
+        break;
+      }
 
-      const items = separatorToItems.get(separator);
-      assert(items, "Matching panels not found");
+      const { axisState, items } = target;
+      const { derivedItemConstraints, layout } = axisState;
 
       const primaryItem = items[0];
       const constraints = derivedItemConstraints.find(
@@ -143,7 +153,7 @@ export function onDocumentKeyDown(event: KeyboardEvent) {
           axis,
           axisState,
           delta: nextSize - prevSize,
-          separator
+          items
         });
       }
       break;
