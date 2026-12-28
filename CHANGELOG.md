@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 4.28.2
 
-- Fix a `Separator` throwing an uncaught error when an arrow key, <kbd>Home</kbd>, <kbd>End</kbd> or <kbd>Enter</kbd> was pressed while it didn't have a `Panel` on each side (e.g. it was the first or last child of its `Group`), or while its `Group` had no size when it mounted (e.g. it was hidden); the key is now ignored, as a drag is. - [#877](https://github.com/bvaughn/react-resizable-panels/issues/877)
+- Fix a `Separator` throwing an uncaught error when an arrow key, <kbd>Home</kbd>, <kbd>End</kbd> or <kbd>Enter</kbd> was pressed while it didn't have a `Panel` on each side (e.g. it was the first or last child of its `Group`), or while its `Group` (or a `Grid`) had no size when it mounted (e.g. it was hidden); the key is now ignored, as a drag is. - [#878](https://github.com/bvaughn/react-resizable-panels/pull/878)
 
 ## 4.28.1
 
