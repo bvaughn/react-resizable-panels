@@ -274,8 +274,14 @@ export function ResizeSeparator({
       data-separator={dataSeparator}
       data-testid={dataTestId}
       id={id}
-      onBlur={() => setIsFocused(false)}
-      onFocus={() => setIsFocused(true)}
+      onBlur={(event) => {
+        setIsFocused(false);
+        attributes?.onBlur?.(event);
+      }}
+      onFocus={(event) => {
+        setIsFocused(true);
+        attributes?.onFocus?.(event);
+      }}
       ref={mergedRef}
       role="separator"
       style={{
