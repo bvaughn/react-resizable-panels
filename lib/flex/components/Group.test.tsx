@@ -763,7 +763,7 @@ describe("Group", () => {
 
     expect(groupRef.current?.getLayout()).toEqual({ main: 100, sidebar: 0 });
 
-    await act(() => {
+    await act(async () => {
       mockMainAndSidebarBounds(1100);
     });
 
@@ -798,7 +798,7 @@ describe("Group", () => {
     expect(warn).not.toHaveBeenCalled();
     expect(group).not.toHaveAttribute("data-layout-warning");
 
-    await act(() => {
+    await act(async () => {
       mockMainAndSidebarBounds(1100);
     });
 
@@ -810,13 +810,13 @@ describe("Group", () => {
     );
     expect(group).toHaveAttribute("data-layout-warning", "underfilled");
 
-    await act(() => {
+    await act(async () => {
       mockMainAndSidebarBounds(1120);
     });
 
     expect(warn).toHaveBeenCalledTimes(1);
 
-    await act(() => {
+    await act(async () => {
       mockMainAndSidebarBounds(1000);
     });
 
@@ -930,7 +930,7 @@ describe("Group", () => {
         right: 75
       });
 
-      await act(() => {
+      await act(async () => {
         mockElementBounds({
           groupSize: 2,
           leftPanelSize: 1,
@@ -979,7 +979,7 @@ describe("Group", () => {
         right: 75
       });
 
-      await act(() => {
+      await act(async () => {
         mockElementBounds({
           groupSize: 1000,
           leftPanelSize: 200,
@@ -1071,7 +1071,7 @@ describe("Group", () => {
           1
         );
 
-        await act(() => resizeGroup(600));
+        await act(async () => resizeGroup(600));
         expect((groupRef.current!.getLayout().left / 100) * 600).toBeCloseTo(
           size,
           1
@@ -1107,10 +1107,10 @@ describe("Group", () => {
         const { rerender } = render(ui(220));
         expect(groupRef.current!.getLayout()).toEqual({ left: 40, right: 60 });
 
-        await act(() => resizeGroup(250));
+        await act(async () => resizeGroup(250));
         rerender(ui(200));
 
-        await act(() => resizeGroup(1000));
+        await act(async () => resizeGroup(1000));
         expect(groupRef.current!.getLayout()).toEqual({ left: 40, right: 60 });
       }
     );
@@ -1131,12 +1131,12 @@ describe("Group", () => {
         </Group>
       );
       const { rerender } = render(ui(100));
-      await act(() => resizeGroup(600));
+      await act(async () => resizeGroup(600));
 
-      await act(() => resizeGroup(0));
+      await act(async () => resizeGroup(0));
       rerender(ui(200));
 
-      await act(() => resizeGroup(800));
+      await act(async () => resizeGroup(800));
       expect(groupRef.current!.getLayout()).toEqual({ left: 50, right: 50 });
     });
 
@@ -1157,13 +1157,13 @@ describe("Group", () => {
         </Group>
       );
       const { rerender } = render(ui("preserve-relative-size"));
-      await act(() => resizeGroup(600));
+      await act(async () => resizeGroup(600));
       expect(groupRef.current!.getLayout()).toEqual({ left: 50, right: 50 });
 
       rerender(ui("preserve-pixel-size"));
       expect(groupRef.current!.getLayout()).toEqual({ left: 50, right: 50 });
 
-      await act(() => resizeGroup(1000));
+      await act(async () => resizeGroup(1000));
       expect(groupRef.current!.getLayout()).toEqual({ left: 30, right: 70 });
     });
 
@@ -1184,7 +1184,7 @@ describe("Group", () => {
         </Group>
       );
       const { rerender } = render(ui("preserve-pixel-size"));
-      await act(() => resizeGroup(800));
+      await act(async () => resizeGroup(800));
       expect(groupRef.current!.getLayout()).toEqual({
         left: 12.5,
         right: 87.5
@@ -1196,7 +1196,7 @@ describe("Group", () => {
         right: 87.5
       });
 
-      await act(() => resizeGroup(1600));
+      await act(async () => resizeGroup(1600));
       expect(groupRef.current!.getLayout()).toEqual({
         left: 12.5,
         right: 87.5
@@ -1234,7 +1234,7 @@ describe("Group", () => {
         });
         expect(groupRef.current!.getLayout()).toEqual({ left: 0, right: 100 });
 
-        await act(() => resizeGroup(800));
+        await act(async () => resizeGroup(800));
 
         act(() => {
           fireEvent.keyDown(separatorRef.current!, { key: "Enter" });
@@ -1272,7 +1272,7 @@ describe("Group", () => {
         act(() => panelRef.current!.collapse());
         expect(groupRef.current!.getLayout()).toEqual({ left: 0, right: 100 });
 
-        await act(() => resizeGroup(800));
+        await act(async () => resizeGroup(800));
 
         act(() => panelRef.current!.expand());
         expect(groupRef.current!.getLayout().left).toBeCloseTo(expandedSize, 1);
@@ -1328,7 +1328,7 @@ describe("Group", () => {
         act(toggle);
         expect(groupRef.current!.getLayout()).toEqual({ left: 5, right: 95 });
 
-        await act(() => resizeGroup(groupSize));
+        await act(async () => resizeGroup(groupSize));
         expect(panelRef.current!.isCollapsed()).toBe(true);
 
         act(toggle);
@@ -1406,7 +1406,7 @@ describe("Group", () => {
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 10, right: 90 });
 
-      await act(() => resizeGroup(400));
+      await act(async () => resizeGroup(400));
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 25, right: 75 });
       expect(onLayoutChanged).toHaveBeenLastCalledWith(
@@ -1417,7 +1417,7 @@ describe("Group", () => {
         }
       );
 
-      await act(() => resizeGroup(1000));
+      await act(async () => resizeGroup(1000));
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 10, right: 90 });
       expect(onLayoutChanged).toHaveBeenLastCalledWith(
@@ -1443,11 +1443,11 @@ describe("Group", () => {
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 50, right: 50 });
 
-      await act(() => resizeGroup(2000));
+      await act(async () => resizeGroup(2000));
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 25, right: 75 });
 
-      await act(() => resizeGroup(400));
+      await act(async () => resizeGroup(400));
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 50, right: 50 });
     });
@@ -1466,11 +1466,11 @@ describe("Group", () => {
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 15, right: 85 });
 
-      await act(() => resizeGroup(250));
+      await act(async () => resizeGroup(250));
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 0, right: 100 });
 
-      await act(() => resizeGroup(1000));
+      await act(async () => resizeGroup(1000));
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 15, right: 85 });
     });
@@ -1489,7 +1489,7 @@ describe("Group", () => {
         </Group>
       );
 
-      await act(() =>
+      await act(async () =>
         mockElementBounds({
           groupSize: 400,
           leftPanelSize: 100,
@@ -1510,7 +1510,7 @@ describe("Group", () => {
         }
       );
 
-      await act(() => resizeGroup(1000));
+      await act(async () => resizeGroup(1000));
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 35, right: 65 });
     });
@@ -1534,7 +1534,7 @@ describe("Group", () => {
       expect(groupRef.current?.getLayout()).toEqual({ left: 25, right: 75 });
 
       // Like pointer and keyboard resizes, imperative layouts are validated before being recorded
-      await act(() => resizeGroup(1000));
+      await act(async () => resizeGroup(1000));
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 25, right: 75 });
     });
@@ -1557,7 +1557,7 @@ describe("Group", () => {
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 25, right: 75 });
 
-      await act(() => resizeGroup(1000));
+      await act(async () => resizeGroup(1000));
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 10, right: 90 });
     });
@@ -1589,7 +1589,7 @@ describe("Group", () => {
       expect(onLayoutChanged).toBeCalledTimes(1);
 
       // The panels' shares move (e.g. while another panel mounts), so their sizes are fractional: 401 + 600 = 1001 rounded, but 1000 exactly
-      await act(() =>
+      await act(async () =>
         mockElementBounds({
           groupSize: 1000,
           leftPanelSize: 400.5,
@@ -1626,7 +1626,7 @@ describe("Group", () => {
       // 400 layout pixels of the Group's 1000
       expect(groupRef.current?.getLayout()).toEqual({ left: 40, right: 60 });
 
-      await act(() =>
+      await act(async () =>
         mockElementBounds({
           groupSize: 2000,
           leftPanelSize: 801,
@@ -1675,7 +1675,7 @@ describe("Group", () => {
       expect(groupRef.current?.getLayout().left).toBe(40);
 
       // The middle panel is small enough to look unscaled (its offset size is within a pixel of its client size)
-      await act(() => mockWidths(1.5));
+      await act(async () => mockWidths(1.5));
 
       expect(groupRef.current?.getLayout().left).toBe(40);
     });
@@ -1713,7 +1713,7 @@ describe("Group", () => {
 
       expect(groupRef.current?.getLayout()).toEqual({ top: 40, bottom: 60 });
 
-      await act(() => mockHeights(801, 1199));
+      await act(async () => mockHeights(801, 1199));
 
       expect(groupRef.current?.getLayout()).toEqual({ top: 40, bottom: 60 });
     });
@@ -1775,7 +1775,7 @@ describe("Group", () => {
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 30, right: 70 });
 
-      await act(() => resizeGroup(600));
+      await act(async () => resizeGroup(600));
 
       // The right panel's minSize takes precedence over the left panel's pixel size
       expect(groupRef.current?.getLayout()).toEqual({
@@ -1783,7 +1783,7 @@ describe("Group", () => {
         right: 83.333
       });
 
-      await act(() => resizeGroup(1000));
+      await act(async () => resizeGroup(1000));
 
       expect(groupRef.current?.getLayout()).toEqual({ left: 30, right: 70 });
     });

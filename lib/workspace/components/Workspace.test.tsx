@@ -5721,7 +5721,9 @@ describe("Workspace", () => {
 
         // Messages are delivered asynchronously
         async function deliverMessages() {
-          await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+          await act(
+            async () => new Promise((resolve) => setTimeout(resolve, 20))
+          );
         }
 
         function postFromOtherPage(message: Message) {
