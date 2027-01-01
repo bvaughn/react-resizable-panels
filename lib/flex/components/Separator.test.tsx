@@ -626,6 +626,33 @@ describe("Separator", () => {
       expect(separator).toHaveAttribute("data-separator", "inactive");
     });
 
+    test("should call onFocus and onBlur", async () => {
+      const onBlur = vi.fn();
+      const onFocus = vi.fn();
+
+      render(
+        <Group>
+          <Panel />
+          <Separator onBlur={onBlur} onFocus={onFocus} />
+          <Panel />
+        </Group>
+      );
+
+      const separator = screen.getByRole("separator");
+
+      await userEvent.tab();
+      expect(separator).toHaveFocus();
+      expect(separator).toHaveAttribute("data-separator", "focus");
+      expect(onFocus).toHaveBeenCalledTimes(1);
+      expect(onBlur).not.toHaveBeenCalled();
+
+      await userEvent.tab();
+      expect(separator).not.toHaveFocus();
+      expect(separator).toHaveAttribute("data-separator", "inactive");
+      expect(onFocus).toHaveBeenCalledTimes(1);
+      expect(onBlur).toHaveBeenCalledTimes(1);
+    });
+
     test("should pass through ...rest attributes", () => {
       render(
         <Group>
